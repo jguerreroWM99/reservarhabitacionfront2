@@ -1,0 +1,20 @@
+.header-bar {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;
+}
+.header-bar h2 { margin: 0; color: #0f172a; }
+.header-bar p { margin: 0.25rem 0 0; color: #64748b; font-size: 0.9rem; }
+
+.search-input {
+  padding: 0.65rem 1rem; border: 1px solid #cbd5e1;
+  border-radius: 8px; width: 300px; font-size: 0.9rem;
+}
+
+.table-card {
+  background: #fff; border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.06); overflow-x: auto;
+}
+table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+th, td { padding: 0.9rem 1rem; text-align: left; border-bottom: 1px solid #f1f5f9; }
+th { background: #f8fafc; color: #475569; }
+.empty { text-align: center; padding: 2rem; color: #94a3b8; }

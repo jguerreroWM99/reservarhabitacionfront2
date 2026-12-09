@@ -1,0 +1,38 @@
+<div class="header-bar">
+  <div>
+    <h2>Directorio de Huéspedes</h2>
+    <p>Clientes registrados automáticamente en cada ingreso</p>
+  </div>
+  <input
+    type="text"
+    [(ngModel)]="filtro"
+    placeholder="Buscar por DNI, nombre o apellido..."
+    class="search-input"
+  />
+</div>
+
+<div class="table-card">
+  <table>
+    <thead>
+      <tr>
+        <th>Tipo Doc.</th>
+        <th>N° Documento</th>
+        <th>Nombres y Apellidos</th>
+        <th>Nacionalidad</th>
+        <th>Teléfono</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let c of clientesFiltrados">
+        <td>{{ c.tipoDocumento }}</td>
+        <td><strong>{{ c.numeroDocumento }}</strong></td>
+        <td>{{ c.nombres }} {{ c.apellidos }}</td>
+        <td>{{ c.nacionalidad }}</td>
+        <td>{{ c.telefono || '-' }}</td>
+      </tr>
+      <tr *ngIf="clientesFiltrados.length === 0">
+        <td colspan="5" class="empty">No se encontraron huéspedes.</td>
+      </tr>
+    </tbody>
+  </table>
+</div>

@@ -1,0 +1,93 @@
+<div class="page-header">
+  <h2>Gestión de Habitaciones y Tarifas</h2>
+  <p>Configura cuartos, bloques por hora y tarifas por noche</p>
+</div>
+
+<div class="admin-grid">
+  <!-- Formulario -->
+  <div class="card">
+    <h3>{{ editandoId ? 'Editar Habitación' : 'Nueva Habitación' }}</h3>
+    <form [formGroup]="habForm" (ngSubmit)="guardar()">
+      <div class="form-group">
+        <label>Número de Habitación *</label>
+        <input type="text" formControlName="numero" placeholder="Ej. 101" />
+      </div>
+
+      <div class="form-group">
+        <label>Tipo *</label>
+        <select formControlName="tipo">
+          <option value="SIMPLE">Simple</option>
+          <option value="MATRIMONIAL">Matrimonial</option>
+          <option value="DOBLE">Doble</option>
+          <option value="SUITE">Suite / Jacuzzi</option>
+        </select>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Horas Base</label>
+          <input type="number" formControlName="horasBase" />
+        </div>
+        <div class="form-group">
+          <label>Precio Bloque (S/)</label>
+          <input type="number" formControlName="precioBloqueHoras" />
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Hora Adicional (S/)</label>
+          <input type="number" formControlName="precioHoraAdicional" />
+        </div>
+        <div class="form-group">
+          <label>Precio Noche (S/)</label>
+          <input type="number" formControlName="precioNoche" />
+        </div>
+      </div>
+
+      <div class="form-group" *ngIf="editandoId">
+        <label>Estado</label>
+        <select formControlName="estado">
+          <option value="DISPONIBLE">DISPONIBLE</option>
+          <option value="LIMPIEZA">LIMPIEZA</option>
+          <option value="OCUPADA">OCUPADA</option>
+        </select>
+      </div>
+
+      <div class="btn-group">
+        <button type="submit" class="btn-primary">{{ editandoId ? 'Actualizar' : 'Registrar' }}</button>
+        <button type="button" *ngIf="editandoId" class="btn-secondary" (click)="cancelarEdicion()">Cancelar</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Tabla -->
+  <div class="card table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>N°</th>
+          <th>Tipo</th>
+          <th>Bloque Horas</th>
+          <th>Hora Extra</th>
+          <th>Noche</th>
+          <th>Estado</th>
+          <th>Acción</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let h of habitaciones">
+          <td><strong>{{ h.numero }}</strong></td>
+          <td>{{ h.tipo }}</td>
+          <td>{{ h.horasBase }}h / S/ {{ h.precioBloqueHoras }}</td>
+          <td>S/ {{ h.precioHoraAdicional }}</td>
+          <td>S/ {{ h.precioNoche }}</td>
+          <td>{{ h.estado }}</td>
+          <td>
+            <button class="btn-edit" (click)="editar(h)">Editar</button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>

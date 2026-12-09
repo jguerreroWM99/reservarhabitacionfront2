@@ -1,0 +1,48 @@
+<div class="layout-container">
+  <!-- Barra lateral fija -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <h4>Hotel Reserva</h4>
+      <span class="badge-rol">{{ usuario?.rol }}</span>
+    </div>
+
+    <nav class="sidebar-nav">
+      <a routerLink="/panel-habitaciones" routerLinkActive="active" class="nav-item">
+        Panel Habitaciones
+      </a>
+      <a routerLink="/reservas/nueva" routerLinkActive="active" class="nav-item">
+        Nuevo Ingreso (Check-in)
+      </a>
+      <a routerLink="/reservas/lista" routerLinkActive="active" class="nav-item">
+        Reservas e Historial
+      </a>
+      <a routerLink="/clientes" routerLinkActive="active" class="nav-item">
+        Huéspedes
+      </a>
+
+      <!-- Opciones exclusivas para ADMIN -->
+      <div *ngIf="esAdmin" class="admin-section">
+        <span class="section-title">Administración</span>
+        <a routerLink="/habitaciones/gestion" routerLinkActive="active" class="nav-item">
+          Configurar Habitaciones
+        </a>
+        <a routerLink="/usuarios/gestion" routerLinkActive="active" class="nav-item">
+          Personal y Roles
+        </a>
+      </div>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="user-info">
+        <strong>{{ usuario?.nombres }} {{ usuario?.apellidos }}</strong>
+        <small>&#64;{{ usuario?.username }}</small>
+      </div>
+      <button (click)="cerrarSesion()" class="btn-logout">Cerrar Sesión</button>
+    </div>
+  </aside>
+
+  <!-- Área de contenido dinámico -->
+  <main class="main-content">
+    <router-outlet></router-outlet>
+  </main>
+</div>

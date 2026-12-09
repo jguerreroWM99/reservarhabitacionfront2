@@ -1,0 +1,132 @@
+<div class="dashboard-header">
+  <div>
+    <h2>Panel de Recepción</h2>
+    <p>Haz clic en una habitación para ver su detalle y gestionar ingresos o salidas</p>
+  </div>
+
+  <div class="filtros">
+    <button [class.active]="filtroEstado === 'TODAS'" (click)="filtroEstado = 'TODAS'">Todas</button>
+    <button [class.active]="filtroEstado === 'DISPONIBLE'" (click)="filtroEstado = 'DISPONIBLE'">Disponibles</button>
+    <button [class.active]="filtroEstado === 'OCUPADA'" (click)="filtroEstado = 'OCUPADA'">Ocupadas</button>
+    <button [class.active]="filtroEstado === 'LIMPIEZA'" (click)="filtroEstado = 'LIMPIEZA'">Limpieza</button>
+  </div>
+</div>
+
+<div class="split-workspace">
+  <!-- Zona Izquierda: Cuadrícula de Habitaciones -->
+  <div class="rooms-grid">
+    <div
+      *ngFor="let hab of habitacionesFiltradas"
+      class="room-card"
+      [ngClass]="hab.estado.toLowerCase()"
+      [class.selected]="habitacionSeleccionada?.id === hab.id"
+      (click)="seleccionarHabitacion(hab)"
+    >
+      <div class="room-top">
+        <span class="room-number">Hab. {{ hab.numero }}</span>
+        <span class="room-badge">{{ hab.estado }}</span>
+      </div>
+      <div class="room-type">{{ hab.tipo }}</div>
+      <div class="room-prices">
+        <span>{{ hab.horasBase }}h: S/ {{ hab.precioBloqueHoras }}</span>
+        <span>Noche: S/ {{ hab.precioNoche }}</span>
+      </div>
+    </div>
+
+    <div *ngIf="habitacionesFiltradas.length === 0" class="empty-state">
+      No hay habitaciones en este estado.
+    </div>
+  </div>
+
+  <!-- Zona Derecha: Panel de Información al hacer clic -->
+  <aside class="detail-panel">
+    <ng-container *ngIf="habitacionSeleccionada; else sinSeleccion">
+      <div class="detail-header">
+        <div>
+          <span class="detail-label">Detalle de Habitación</span>
+          <h3>Habitación {{ habitacionSeleccionada.numero }}</h3>
+          <span class="detail-type">{{ habitacionSeleccionada.tipo }}</span>
+        </div>
+        <span class="status-pill" [ngClass]="habitacionSeleccionada.estado.toLowerCase()">
+          {{ habitacionSeleccionada.estado }}
+        </span>
+      </div>
+
+      <!-- Tarifas de la habitación -->
+      <div class="info-box">
+        <h4>Tarifas Configuradas</h4>
+        <div class="info-row">
+          <span>Bloque ({{ habitacionSeleccionada.horasBase }} horas):</span>
+          <strong>S/ {{ habitacionSeleccionada.precioBloqueHoras }}</strong>
+        </div>
+        <div class="info-row">
+          <span>Hora adicional:</span>
+          <strong>S/ {{ habitacionSeleccionada.precioHoraAdicional }}</strong>
+        </div>
+        <div class="info-row">
+          <span>Tarifa por noche (hasta 12:00 PM):</span>
+          <strong>S/ {{ habitacionSeleccionada.precioNoche }}</strong>
+        </div>
+      </div>
+
+      <!-- Caso 1: DISPONIBLE -->
+      <div *ngIf="habitacionSeleccionada.estado === 'DISPONIBLE'" class="action-box">
+        <p>Esta habitación está limpia y lista para recibir huéspedes.</p>
+        <button class="btn-action btn-green" (click)="irANuevoIngreso(habitacionSeleccionada.id)">
+          Registrar Nuevo Ingreso
+        </button>
+      </div>
+
+      <!-- Caso 2: OCUPADA -->
+      <div *ngIf="habitacionSeleccionada.estado === 'OCUPADA' && reservaActivaSeleccionada" class="info-box occupied-box">
+        <h4>Estadía en Curso</h4>
+        <div class="info-row">
+          <span>Titular:</span>
+          <strong>{{ reservaActivaSeleccionada.clienteTitular.nombres }} {{ reservaActivaSeleccionada.clienteTitular.apellidos }}</strong>
+        </div>
+        <div class="info-row">
+          <span>Documento:</span>
+          <span>{{ reservaActivaSeleccionada.clienteTitular.tipoDocumento }} {{ reservaActivaSeleccionada.clienteTitular.numeroDocumento }}</span>
+        </div>
+        <div class="info-row" *ngIf="reservaActivaSeleccionada.acompanante">
+          <span>Acompañante:</span>
+          <span>{{ reservaActivaSeleccionada.acompanante.nombres }} {{ reservaActivaSeleccionada.acompanante.apellidos }}</span>
+        </div>
+        <div class="info-row">
+          <span>Modalidad:</span>
+          <strong>{{ reservaActivaSeleccionada.modalidad }} ({{ reservaActivaSeleccionada.cantidadTiempo }})</strong>
+        </div>
+        <div class="info-row">
+          <span>Ingreso:</span>
+          <span>{{ reservaActivaSeleccionada.fechaHoraEntrada | date:'dd/MM/yyyy HH:mm' }}</span>
+        </div>
+        <div class="info-row">
+          <span>Salida programada:</span>
+          <strong class="text-danger">{{ reservaActivaSeleccionada.fechaHoraSalidaProgramada | date:'dd/MM/yyyy HH:mm' }}</strong>
+        </div>
+        <div class="info-row">
+          <span>Monto base ({{ reservaActivaSeleccionada.metodoPago }}):</span>
+          <strong>S/ {{ reservaActivaSeleccionada.montoBase }}</strong>
+        </div>
+
+        <button class="btn-action btn-red" (click)="finalizarEstadia(reservaActivaSeleccionada)">
+          Finalizar Estadía (Check-out)
+        </button>
+      </div>
+
+      <!-- Caso 3: LIMPIEZA -->
+      <div *ngIf="habitacionSeleccionada.estado === 'LIMPIEZA'" class="action-box">
+        <p>Habitación en proceso de limpieza y desinfección.</p>
+        <button class="btn-action btn-blue" (click)="marcarDisponible(habitacionSeleccionada)">
+          Marcar como Disponible
+        </button>
+      </div>
+    </ng-container>
+
+    <ng-template #sinSeleccion>
+      <div class="no-selection">
+        <p>Selecciona cualquier habitación de la izquierda para ver sus tarifas, datos del huésped o registrar un ingreso.</p>
+      </div>
+    </ng-template>
+  </aside>
+</div>

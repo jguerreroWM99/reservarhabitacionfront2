@@ -1,0 +1,38 @@
+<div class="auth-wrapper">
+  <mat-card class="auth-card">
+    <div class="auth-header">
+      <mat-icon class="hotel-icon">apartment</mat-icon>
+      <h2>Hoteleria EL PASO</h2>
+      <p>Sistema de Control</p>
+    </div>
+
+    <form [formGroup]="loginForm" (ngSubmit)="iniciarSesion()">
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Usuario</mat-label>
+        <input matInput formControlName="username" placeholder="Ej. admin" />
+        <mat-icon matSuffix>person</mat-icon>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Contraseña</mat-label>
+        <input matInput [type]="ocultarPassword ? 'password' : 'text'" formControlName="password" />
+        <button
+          mat-icon-button
+          matSuffix
+          type="button"
+          (click)="ocultarPassword = !ocultarPassword"
+        >
+          <mat-icon>{{ ocultarPassword ? 'visibility_off' : 'visibility' }}</mat-icon>
+        </button>
+      </mat-form-field>
+
+      <button mat-flat-button color="primary" type="submit" class="full-width btn-login" [disabled]="cargando">
+        {{ cargando ? 'Ingresando...' : 'Iniciar Sesión' }}
+      </button>
+    </form>
+
+    <div class="auth-footer">
+      <a routerLink="/restablecer-password">¿Olvidaste tu contraseña?</a>
+    </div>
+  </mat-card>
+</div>

@@ -1,0 +1,12 @@
+@import '../../habitaciones/gestionHabitaciones/gestionHabitacionesComponent.css';
+
+.sub { display: block; color: #64748b; font-size: 0.8rem; }
+.pill { padding: 0.2rem 0.6rem; border-radius: 999px; font-size: 0.75rem; font-weight: 700; }
+.pill-on { background: #dcfce7; color: #15803d; }
+.pill-off { background: #fee2e2; color: #b91c1c; }
+
+.actions-cell { display: flex; gap: 0.4rem; }
+.btn-toggle {
+  padding: 0.35rem 0.7rem; background: #475569; color: #fff;
+  border: none; border-radius: 6px; cursor: pointer; font-size: 0.8rem;
+}
