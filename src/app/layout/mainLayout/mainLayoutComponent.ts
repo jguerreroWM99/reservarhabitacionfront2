@@ -1,6 +1,13 @@
 import { Component, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { BreakpointObserver, Breakpoints } from '@angular/cdk/layout';
+import { MatSidenavModule } from '@angular/material/sidenav';
+import { MatToolbarModule } from '@angular/material/toolbar';
+import { MatListModule } from '@angular/material/list';
+import { MatIconModule } from '@angular/material/icon';
+import { MatButtonModule } from '@angular/material/button';
+import { MatDividerModule } from '@angular/material/divider';
 import Swal from 'sweetalert2';
 import { AuthService } from '../../core/services/authService';
 import { LoginResponse } from '../../models/authModel';
@@ -8,18 +15,35 @@ import { LoginResponse } from '../../models/authModel';
 @Component({
   selector: 'app-main-layout',
   standalone: true,
-  imports: [CommonModule, RouterOutlet, RouterLink, RouterLinkActive],
+  imports: [
+    CommonModule,
+    RouterOutlet,
+    RouterLink,
+    RouterLinkActive,
+    MatSidenavModule,
+    MatToolbarModule,
+    MatListModule,
+    MatIconModule,
+    MatButtonModule,
+    MatDividerModule
+  ],
   templateUrl: './mainLayoutComponent.html',
   styleUrl: './mainLayoutComponent.css'
 })
 export class MainLayoutComponent implements OnInit {
   private authService = inject(AuthService);
   private router = inject(Router);
+  private breakpointObserver = inject(BreakpointObserver);
 
   usuario: LoginResponse | null = null;
+  esMovil = false;
 
   ngOnInit(): void {
     this.usuario = this.authService.obtenerUsuarioActual();
+
+    this.breakpointObserver.observe([Breakpoints.Handset, Breakpoints.TabletPortrait]).subscribe((result) => {
+      this.esMovil = result.matches;
+    });
   }
 
   get esAdmin(): boolean {
@@ -27,20 +51,7 @@ export class MainLayoutComponent implements OnInit {
   }
 
   cerrarSesion(): void {
-    Swal.fire({
-      title: '¿Cerrar sesión?',
-      text: 'Saldrás del sistema de recepción.',
-      icon: 'question',
-      showCancelButton: true,
-      confirmButtonColor: '#0d6efd',
-      cancelButtonColor: '#6c757d',
-      confirmButtonText: 'Sí, salir',
-      cancelButtonText: 'Cancelar'
-    }).then((result) => {
-      if (result.isConfirmed) {
-        this.authService.cerrarSesion();
-        this.router.navigate(['/login']);
-      }
-    });
+    this.authService.cerrarSesion();
+    this.router.navigate(['/login']);
   }
 }

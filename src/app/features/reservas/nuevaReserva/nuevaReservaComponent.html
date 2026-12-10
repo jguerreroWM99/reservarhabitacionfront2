@@ -5,128 +5,179 @@
 
 <form [formGroup]="reservaForm" (ngSubmit)="registrarIngreso()" class="reserva-grid">
   <!-- Columna Izquierda: Datos de huéspedes -->
-  <div class="card-section">
+  <mat-card class="card-section">
     <h3>1. Huésped Titular</h3>
+
     <div formGroupName="clienteTitular" class="form-grid">
-      <div class="form-group">
-        <label>Tipo Doc.</label>
-        <select formControlName="tipoDocumento">
-          <option value="DNI">DNI</option>
-          <option value="CE">Carné Extranjería</option>
-          <option value="PASAPORTE">Pasaporte</option>
-        </select>
-      </div>
+      <mat-form-field appearance="outline">
+        <mat-label>Tipo Doc.</mat-label>
+        <mat-select formControlName="tipoDocumento">
+          <mat-option value="DNI">DNI</mat-option>
+          <mat-option value="CE">Carné Extranjería</mat-option>
+          <mat-option value="PASAPORTE">Pasaporte</mat-option>
+        </mat-select>
+      </mat-form-field>
 
-      <div class="form-group">
-        <label>N° Documento *</label>
-        <div class="input-search">
-          <input type="text" formControlName="numeroDocumento" (blur)="buscarCliente('clienteTitular')" placeholder="Ej. 74125896" />
-          <button type="button" (click)="buscarCliente('clienteTitular')" class="btn-search">Buscar</button>
-        </div>
-      </div>
+      <mat-form-field appearance="outline">
+        <mat-label>N° Documento</mat-label>
+        <input
+          matInput
+          formControlName="numeroDocumento"
+          (blur)="buscarCliente('clienteTitular')"
+          placeholder="Ej. 74125896"
+          maxlength="15"
+        />
+        <button
+          mat-icon-button
+          matSuffix
+          type="button"
+          (click)="buscarCliente('clienteTitular')"
+          title="Buscar cliente"
+        >
+          <mat-icon>search</mat-icon>
+        </button>
+        <mat-error *ngIf="reservaForm.get('clienteTitular.numeroDocumento')?.hasError('required')">
+          Obligatorio
+        </mat-error>
+        <mat-error *ngIf="reservaForm.get('clienteTitular.numeroDocumento')?.hasError('pattern')">
+          Entre 8 y 15 caracteres válidos
+        </mat-error>
+      </mat-form-field>
 
-      <div class="form-group">
-        <label>Nombres *</label>
-        <input type="text" formControlName="nombres" />
-      </div>
+      <mat-form-field appearance="outline">
+        <mat-label>Nombres</mat-label>
+        <input matInput formControlName="nombres" />
+        <mat-error *ngIf="reservaForm.get('clienteTitular.nombres')?.hasError('required')">
+          Ingresa los nombres
+        </mat-error>
+      </mat-form-field>
 
-      <div class="form-group">
-        <label>Apellidos *</label>
-        <input type="text" formControlName="apellidos" />
-      </div>
+      <mat-form-field appearance="outline">
+        <mat-label>Apellidos</mat-label>
+        <input matInput formControlName="apellidos" />
+        <mat-error *ngIf="reservaForm.get('clienteTitular.apellidos')?.hasError('required')">
+          Ingresa los apellidos
+        </mat-error>
+      </mat-form-field>
 
-      <div class="form-group">
-        <label>Nacionalidad</label>
-        <input type="text" formControlName="nacionalidad" />
-      </div>
+      <mat-form-field appearance="outline">
+        <mat-label>Teléfono (Opcional)</mat-label>
+        <input matInput formControlName="telefono" placeholder="Ej. 987654321" />
+        <mat-error *ngIf="reservaForm.get('clienteTitular.telefono')?.hasError('pattern')">
+          Teléfono inválido (7 a 15 dígitos)
+        </mat-error>
+      </mat-form-field>
 
-      <div class="form-group">
-        <label>Teléfono</label>
-        <input type="text" formControlName="telefono" placeholder="Opcional" />
-      </div>
+      <mat-form-field appearance="outline">
+        <mat-label>Correo (Opcional)</mat-label>
+        <input matInput type="email" formControlName="email" placeholder="cliente@correo.com" />
+        <mat-error *ngIf="reservaForm.get('clienteTitular.email')?.hasError('email')">
+          Formato de correo inválido
+        </mat-error>
+      </mat-form-field>
     </div>
 
     <div class="toggle-acompanante">
-      <label>
-        <input type="checkbox" [checked]="incluirAcompanante" (change)="incluirAcompanante = !incluirAcompanante" />
+      <mat-checkbox [checked]="incluirAcompanante" (change)="incluirAcompanante = $event.checked">
         Registrar acompañante en la habitación
-      </label>
+      </mat-checkbox>
     </div>
 
     <div *ngIf="incluirAcompanante" formGroupName="acompanante" class="form-grid mt-1">
-      <div class="form-group">
-        <label>Tipo Doc.</label>
-        <select formControlName="tipoDocumento">
-          <option value="DNI">DNI</option>
-          <option value="CE">Carné Extranjería</option>
-          <option value="PASAPORTE">Pasaporte</option>
-        </select>
-      </div>
+      <mat-form-field appearance="outline">
+        <mat-label>Tipo Doc.</mat-label>
+        <mat-select formControlName="tipoDocumento">
+          <mat-option value="DNI">DNI</mat-option>
+          <mat-option value="CE">Carné Extranjería</mat-option>
+          <mat-option value="PASAPORTE">Pasaporte</mat-option>
+        </mat-select>
+      </mat-form-field>
 
-      <div class="form-group">
-        <label>N° Documento</label>
-        <div class="input-search">
-          <input type="text" formControlName="numeroDocumento" (blur)="buscarCliente('acompanante')" />
-          <button type="button" (click)="buscarCliente('acompanante')" class="btn-search">Buscar</button>
-        </div>
-      </div>
+      <mat-form-field appearance="outline">
+        <mat-label>N° Documento</mat-label>
+        <input
+          matInput
+          formControlName="numeroDocumento"
+          (blur)="buscarCliente('acompanante')"
+          maxlength="15"
+        />
+        <button
+          mat-icon-button
+          matSuffix
+          type="button"
+          (click)="buscarCliente('acompanante')"
+        >
+          <mat-icon>search</mat-icon>
+        </button>
+        <mat-error *ngIf="reservaForm.get('acompanante.numeroDocumento')?.hasError('pattern')">
+          Entre 8 y 15 caracteres válidos
+        </mat-error>
+      </mat-form-field>
 
-      <div class="form-group">
-        <label>Nombres</label>
-        <input type="text" formControlName="nombres" />
-      </div>
+      <mat-form-field appearance="outline">
+        <mat-label>Nombres</mat-label>
+        <input matInput formControlName="nombres" />
+      </mat-form-field>
 
-      <div class="form-group">
-        <label>Apellidos</label>
-        <input type="text" formControlName="apellidos" />
-      </div>
+      <mat-form-field appearance="outline">
+        <mat-label>Apellidos</mat-label>
+        <input matInput formControlName="apellidos" />
+      </mat-form-field>
     </div>
-  </div>
+  </mat-card>
 
   <!-- Columna Derecha: Habitación, modalidad y cobro -->
-  <div class="card-section summary-card">
+  <mat-card class="card-section summary-card">
     <h3>2. Habitación y Tarifa</h3>
 
-    <div class="form-group">
-      <label>Habitación Disponible *</label>
-      <select formControlName="habitacionId">
-        <option value="">-- Selecciona una habitación --</option>
-        <option *ngFor="let h of habitacionesDisponibles" [value]="h.id">
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Habitación Disponible</mat-label>
+      <mat-select formControlName="habitacionId">
+        <mat-option *ngFor="let h of habitacionesDisponibles" [value]="h.id">
           Hab. {{ h.numero }} - {{ h.tipo }} (Bloque S/ {{ h.precioBloqueHoras }} | Noche S/ {{ h.precioNoche }})
-        </option>
-      </select>
-    </div>
+        </mat-option>
+      </mat-select>
+      <mat-error *ngIf="reservaForm.get('habitacionId')?.hasError('required')">
+        Selecciona una habitación disponible
+      </mat-error>
+    </mat-form-field>
 
-    <div class="form-group">
-      <label>Modalidad de Estadía</label>
-      <select formControlName="modalidad">
-        <option value="POR_HORAS">Por Horas (Al paso)</option>
-        <option value="POR_NOCHE">Por Noche (Salida 12:00 PM)</option>
-      </select>
-    </div>
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Modalidad de Estadía</mat-label>
+      <mat-select formControlName="modalidad">
+        <mat-option value="POR_HORAS">Por Horas (Al paso)</mat-option>
+        <mat-option value="POR_NOCHE">Por Noche (Salida 12:00 PM)</mat-option>
+      </mat-select>
+    </mat-form-field>
 
-    <div class="form-group">
-      <label>{{ reservaForm.get('modalidad')?.value === 'POR_HORAS' ? 'Cantidad de Horas' : 'Cantidad de Noches' }}</label>
-      <input type="number" formControlName="cantidadTiempo" min="1" />
-    </div>
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>
+        {{ reservaForm.get('modalidad')?.value === 'POR_HORAS' ? 'Cantidad de Horas' : 'Cantidad de Noches' }}
+      </mat-label>
+      <input matInput type="number" formControlName="cantidadTiempo" min="1" />
+      <mat-error *ngIf="reservaForm.get('cantidadTiempo')?.hasError('min')">
+        Debe ser al menos 1
+      </mat-error>
+    </mat-form-field>
 
-    <div class="form-group">
-      <label>Método de Pago</label>
-      <select formControlName="metodoPago">
-        <option value="EFECTIVO">Efectivo</option>
-        <option value="YAPE">Yape</option>
-        <option value="PLIN">Plin</option>
-        <option value="TARJETA">Tarjeta</option>
-      </select>
-    </div>
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Método de Pago</mat-label>
+      <mat-select formControlName="metodoPago">
+        <mat-option value="EFECTIVO">Efectivo</mat-option>
+        <mat-option value="YAPE">Yape</mat-option>
+        <mat-option value="PLIN">Plin</mat-option>
+        <mat-option value="TARJETA">Tarjeta</mat-option>
+      </mat-select>
+    </mat-form-field>
 
     <div class="total-box">
       <span>Total a Cobrar:</span>
       <strong>S/ {{ totalEstimado | number:'1.2-2' }}</strong>
     </div>
 
-    <button type="submit" class="btn-submit" [disabled]="guardando">
+    <button mat-flat-button color="primary" type="submit" class="btn-submit" [disabled]="guardando">
+      <mat-icon>check_circle</mat-icon>
       {{ guardando ? 'Registrando...' : 'Confirmar Ingreso' }}
     </button>
-  </div>
+  </mat-card>
 </form>

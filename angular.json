@@ -13,10 +13,13 @@
       "sourceRoot": "src",
       "prefix": "app",
       "architect": {
-        "build": {
+       "build": {
           "builder": "@angular/build:application",
           "options": {
             "browser": "src/main.ts",
+            "polyfills": [
+              "zone.js"
+            ],
             "tsConfig": "tsconfig.app.json",
             "assets": [
               {

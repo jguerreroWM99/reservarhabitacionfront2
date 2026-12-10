@@ -1,48 +1,115 @@
-<div class="layout-container">
-  <!-- Barra lateral fija -->
-  <aside class="sidebar">
+<mat-sidenav-container class="sidenav-container">
+  <mat-sidenav
+    #drawer
+    class="sidenav"
+    [mode]="esMovil ? 'over' : 'side'"
+    [opened]="!esMovil"
+  >
+    <!-- 1. Cabecera: Solo ícono y "Hotel Reserva" -->
     <div class="sidebar-header">
+      <mat-icon class="brand-icon">apartment</mat-icon>
       <h4>Hotel Reserva</h4>
+    </div>
+
+    <mat-divider class="dark-divider"></mat-divider>
+
+    <!-- 2. Perfil centrado arriba del menú -->
+    <div class="profile-section">
+      <mat-icon class="profile-avatar">account_circle</mat-icon>
+      <strong class="profile-name">{{ usuario?.nombres }} {{ usuario?.apellidos }}</strong>
       <span class="badge-rol">{{ usuario?.rol }}</span>
     </div>
 
-    <nav class="sidebar-nav">
-      <a routerLink="/panel-habitaciones" routerLinkActive="active" class="nav-item">
-        Panel Habitaciones
+    <mat-divider class="dark-divider"></mat-divider>
+
+    <!-- 3. Opciones de navegación -->
+    <mat-nav-list class="nav-list">
+      <a
+        mat-list-item
+        routerLink="/panel-habitaciones"
+        routerLinkActive="active-link"
+        (click)="esMovil && drawer.close()"
+      >
+        <mat-icon matListItemIcon>dashboard</mat-icon>
+        <span matListItemTitle>Panel Habitaciones</span>
       </a>
-      <a routerLink="/reservas/nueva" routerLinkActive="active" class="nav-item">
-        Nuevo Ingreso (Check-in)
+
+      <a
+        mat-list-item
+        routerLink="/reservas/nueva"
+        routerLinkActive="active-link"
+        (click)="esMovil && drawer.close()"
+      >
+        <mat-icon matListItemIcon>login</mat-icon>
+        <span matListItemTitle>Nuevo Ingreso (Check-in)</span>
       </a>
-      <a routerLink="/reservas/lista" routerLinkActive="active" class="nav-item">
-        Reservas e Historial
+
+      <a
+        mat-list-item
+        routerLink="/reservas/lista"
+        routerLinkActive="active-link"
+        (click)="esMovil && drawer.close()"
+      >
+        <mat-icon matListItemIcon>receipt_long</mat-icon>
+        <span matListItemTitle>Reservas e Historial</span>
       </a>
-      <a routerLink="/clientes" routerLinkActive="active" class="nav-item">
-        Huéspedes
+
+      <a
+        mat-list-item
+        routerLink="/clientes"
+        routerLinkActive="active-link"
+        (click)="esMovil && drawer.close()"
+      >
+        <mat-icon matListItemIcon>people</mat-icon>
+        <span matListItemTitle>Huéspedes</span>
       </a>
 
       <!-- Opciones exclusivas para ADMIN -->
-      <div *ngIf="esAdmin" class="admin-section">
-        <span class="section-title">Administración</span>
-        <a routerLink="/habitaciones/gestion" routerLinkActive="active" class="nav-item">
-          Configurar Habitaciones
-        </a>
-        <a routerLink="/usuarios/gestion" routerLinkActive="active" class="nav-item">
-          Personal y Roles
-        </a>
-      </div>
-    </nav>
+      <ng-container *ngIf="esAdmin">
+        <mat-divider class="dark-divider nav-divider"></mat-divider>
+        <div mat-subheader class="section-title">Administración</div>
 
+        <a
+          mat-list-item
+          routerLink="/habitaciones/gestion"
+          routerLinkActive="active-link"
+          (click)="esMovil && drawer.close()"
+        >
+          <mat-icon matListItemIcon>meeting_room</mat-icon>
+          <span matListItemTitle>Configurar Habitaciones</span>
+        </a>
+
+        <a
+          mat-list-item
+          routerLink="/usuarios/gestion"
+          routerLinkActive="active-link"
+          (click)="esMovil && drawer.close()"
+        >
+          <mat-icon matListItemIcon>manage_accounts</mat-icon>
+          <span matListItemTitle>Personal y Roles</span>
+        </a>
+      </ng-container>
+    </mat-nav-list>
+
+    <!-- 4. Cerrar Sesión fijo al fondo -->
     <div class="sidebar-footer">
-      <div class="user-info">
-        <strong>{{ usuario?.nombres }} {{ usuario?.apellidos }}</strong>
-        <small>&#64;{{ usuario?.username }}</small>
-      </div>
-      <button (click)="cerrarSesion()" class="btn-logout">Cerrar Sesión</button>
+      <button mat-flat-button class="btn-logout" (click)="cerrarSesion()">
+        <mat-icon>logout</mat-icon>
+        Cerrar Sesión
+      </button>
     </div>
-  </aside>
+  </mat-sidenav>
 
-  <!-- Área de contenido dinámico -->
-  <main class="main-content">
-    <router-outlet></router-outlet>
-  </main>
-</div>
+  <mat-sidenav-content class="sidenav-content">
+    <mat-toolbar class="top-toolbar" *ngIf="esMovil">
+      <button mat-icon-button type="button" (click)="drawer.toggle()" aria-label="Abrir menú">
+        <mat-icon>menu</mat-icon>
+      </button>
+      <span>Hotel Reserva</span>
+    </mat-toolbar>
+
+    <main class="main-content">
+      <router-outlet></router-outlet>
+    </main>
+  </mat-sidenav-content>
+</mat-sidenav-container>

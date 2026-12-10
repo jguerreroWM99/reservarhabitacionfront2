@@ -4,104 +4,183 @@
 </div>
 
 <div class="admin-grid">
-  <div class="card">
+  <!-- Formulario -->
+  <mat-card class="card">
     <h3>{{ editandoId ? 'Editar Personal' : 'Nuevo Empleado' }}</h3>
+
     <form [formGroup]="userForm" (ngSubmit)="guardar()">
-      <div class="form-row">
-        <div class="form-group">
-          <label>Tipo Doc.</label>
-          <select formControlName="tipoDocumento">
-            <option value="DNI">DNI</option>
-            <option value="CE">CE</option>
-          </select>
-        </div>
-        <div class="form-group">
-          <label>N° Documento *</label>
-          <input type="text" formControlName="numeroDocumento" />
-        </div>
+      <div class="form-row-doc">
+        <mat-form-field appearance="outline">
+          <mat-label>Tipo Doc.</mat-label>
+          <mat-select formControlName="tipoDocumento">
+            <mat-option value="DNI">DNI</mat-option>
+            <mat-option value="CE">CE</mat-option>
+            <mat-option value="PASAPORTE">Pasaporte</mat-option>
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>N° Documento</mat-label>
+          <input matInput formControlName="numeroDocumento" maxlength="12" />
+          <mat-error *ngIf="userForm.get('numeroDocumento')?.hasError('required')">
+            Obligatorio
+          </mat-error>
+          <mat-error *ngIf="userForm.get('numeroDocumento')?.hasError('pattern')">
+            Entre 8 y 12 caracteres válidos
+          </mat-error>
+        </mat-form-field>
       </div>
 
       <div class="form-row">
-        <div class="form-group">
-          <label>Nombres *</label>
-          <input type="text" formControlName="nombres" />
-        </div>
-        <div class="form-group">
-          <label>Apellidos *</label>
-          <input type="text" formControlName="apellidos" />
-        </div>
+        <mat-form-field appearance="outline">
+          <mat-label>Nombres</mat-label>
+          <input matInput formControlName="nombres" />
+          <mat-error *ngIf="userForm.get('nombres')?.hasError('required')">
+            Obligatorio
+          </mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Apellidos</mat-label>
+          <input matInput formControlName="apellidos" />
+          <mat-error *ngIf="userForm.get('apellidos')?.hasError('required')">
+            Obligatorio
+          </mat-error>
+        </mat-form-field>
       </div>
 
-      <div class="form-group">
-        <label>Fecha de Nacimiento *</label>
-        <input type="date" formControlName="fechaNacimiento" />
-      </div>
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Fecha de Nacimiento</mat-label>
+        <input
+          matInput
+          [matDatepicker]="picker"
+          [max]="fechaMaxima"
+          formControlName="fechaNacimiento"
+          placeholder="DD/MM/AAAA"
+          readonly
+          (click)="picker.open()"
+        />
+        <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
+        <mat-datepicker #picker startView="multi-year"></mat-datepicker>
+        <mat-error *ngIf="userForm.get('fechaNacimiento')?.hasError('required')">
+          Selecciona la fecha de nacimiento
+        </mat-error>
+      </mat-form-field>
 
-      <div class="form-group">
-        <label>Correo Electrónico *</label>
-        <input type="email" formControlName="email" />
-      </div>
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Correo Electrónico</mat-label>
+        <input matInput type="email" formControlName="email" placeholder="empleado@hotel.com" />
+        <mat-icon matSuffix>email</mat-icon>
+        <mat-error *ngIf="userForm.get('email')?.hasError('required')">
+          El correo es obligatorio
+        </mat-error>
+        <mat-error *ngIf="userForm.get('email')?.hasError('email')">
+          Ingresa un correo válido
+        </mat-error>
+      </mat-form-field>
 
       <div class="form-row">
-        <div class="form-group">
-          <label>Usuario *</label>
-          <input type="text" formControlName="username" [readonly]="editandoId !== null" />
-        </div>
-        <div class="form-group">
-          <label>Rol *</label>
-          <select formControlName="rol">
-            <option value="RECEPCIONISTA">RECEPCIONISTA</option>
-            <option value="ADMIN">ADMIN</option>
-          </select>
-        </div>
+        <mat-form-field appearance="outline">
+          <mat-label>Usuario</mat-label>
+          <input matInput formControlName="username" [readonly]="editandoId !== null" />
+          <mat-error *ngIf="userForm.get('username')?.hasError('required')">
+            Obligatorio
+          </mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Rol</mat-label>
+          <mat-select formControlName="rol">
+            <mat-option value="RECEPCIONISTA">RECEPCIONISTA</mat-option>
+            <mat-option value="ADMIN">ADMIN</mat-option>
+          </mat-select>
+        </mat-form-field>
       </div>
 
-      <div class="form-group">
-        <label>{{ editandoId ? 'Nueva Contraseña (dejar vacío para mantener)' : 'Contraseña *' }}</label>
-        <input type="password" formControlName="password" />
-      </div>
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>{{ editandoId ? 'Nueva Contraseña (opcional)' : 'Contraseña' }}</mat-label>
+        <input matInput [type]="ocultarPassword ? 'password' : 'text'" formControlName="password" />
+        <button
+          mat-icon-button
+          matSuffix
+          type="button"
+          (click)="ocultarPassword = !ocultarPassword"
+        >
+          <mat-icon>{{ ocultarPassword ? 'visibility_off' : 'visibility' }}</mat-icon>
+        </button>
+      </mat-form-field>
 
       <div class="btn-group">
-        <button type="submit" class="btn-primary">{{ editandoId ? 'Actualizar' : 'Crear Usuario' }}</button>
-        <button type="button" *ngIf="editandoId" class="btn-secondary" (click)="cancelar()">Cancelar</button>
+        <button mat-flat-button color="primary" type="submit" class="btn-save">
+          <mat-icon>{{ editandoId ? 'save' : 'person_add' }}</mat-icon>
+          {{ editandoId ? 'Actualizar' : 'Crear Usuario' }}
+        </button>
+
+        <button mat-stroked-button type="button" *ngIf="editandoId" (click)="cancelar()">
+          Cancelar
+        </button>
       </div>
     </form>
-  </div>
+  </mat-card>
 
-  <div class="card table-wrap">
-    <table>
-      <thead>
-        <tr>
-          <th>Empleado</th>
-          <th>DNI</th>
-          <th>Usuario</th>
-          <th>Rol</th>
-          <th>Estado</th>
-          <th>Acciones</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr *ngFor="let u of usuarios">
-          <td>
+  <!-- Tabla -->
+  <mat-card class="card table-wrap">
+    <table mat-table [dataSource]="usuarios" class="full-width">
+      <ng-container matColumnDef="empleado">
+        <th mat-header-cell *matHeaderCellDef>Empleado</th>
+        <td mat-cell *matCellDef="let u">
+          <div class="user-cell">
             <strong>{{ u.nombres }} {{ u.apellidos }}</strong>
-            <small class="sub">{{ u.email }}</small>
-          </td>
-          <td>{{ u.numeroDocumento }}</td>
-          <td>{{ u.username }}</td>
-          <td>{{ u.rol }}</td>
-          <td>
-            <span class="pill" [ngClass]="u.activo ? 'pill-on' : 'pill-off'">
-              {{ u.activo ? 'Activo' : 'Inactivo' }}
-            </span>
-          </td>
-          <td class="actions-cell">
-            <button class="btn-edit" (click)="editar(u)">Editar</button>
-            <button class="btn-toggle" (click)="cambiarEstado(u)">
-              {{ u.activo ? 'Desactivar' : 'Activar' }}
-            </button>
-          </td>
-        </tr>
-      </tbody>
+            <small>{{ u.email }}</small>
+          </div>
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="documento">
+        <th mat-header-cell *matHeaderCellDef>Documento</th>
+        <td mat-cell *matCellDef="let u">{{ u.tipoDocumento }} {{ u.numeroDocumento }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="username">
+        <th mat-header-cell *matHeaderCellDef>Usuario</th>
+        <td mat-cell *matCellDef="let u">{{ u.username }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="rol">
+        <th mat-header-cell *matHeaderCellDef>Rol</th>
+        <td mat-cell *matCellDef="let u">
+          <span class="role-badge" [ngClass]="u.rol === 'ADMIN' ? 'admin' : 'recep'">{{ u.rol }}</span>
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="estado">
+        <th mat-header-cell *matHeaderCellDef>Estado</th>
+        <td mat-cell *matCellDef="let u">
+          <span class="pill" [ngClass]="u.activo ? 'pill-on' : 'pill-off'">
+            {{ u.activo ? 'Activo' : 'Inactivo' }}
+          </span>
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="acciones">
+        <th mat-header-cell *matHeaderCellDef>Acciones</th>
+        <td mat-cell *matCellDef="let u">
+          <button mat-icon-button color="primary" (click)="editar(u)" title="Editar usuario">
+            <mat-icon>edit</mat-icon>
+          </button>
+          <button
+            mat-icon-button
+            [color]="u.activo ? 'warn' : 'accent'"
+            (click)="cambiarEstado(u)"
+            [title]="u.activo ? 'Desactivar usuario' : 'Activar usuario'"
+          >
+            <mat-icon>{{ u.activo ? 'block' : 'check_circle' }}</mat-icon>
+          </button>
+        </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+      <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
     </table>
-  </div>
+  </mat-card>
 </div>

@@ -1,6 +1,13 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { MatCardModule } from '@angular/material/card';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+import { MatSelectModule } from '@angular/material/select';
+import { MatButtonModule } from '@angular/material/button';
+import { MatIconModule } from '@angular/material/icon';
+import { MatTableModule } from '@angular/material/table';
 import Swal from 'sweetalert2';
 import { HabitacionService } from '../../../core/services/habitacionService';
 import { HabitacionResponse } from '../../../models/habitacionModel';
@@ -8,16 +15,28 @@ import { HabitacionResponse } from '../../../models/habitacionModel';
 @Component({
   selector: 'app-gestion-habitaciones',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [
+    CommonModule,
+    ReactiveFormsModule,
+    MatCardModule,
+    MatFormFieldModule,
+    MatInputModule,
+    MatSelectModule,
+    MatButtonModule,
+    MatIconModule,
+    MatTableModule
+  ],
   templateUrl: './gestionHabitacionesComponent.html',
   styleUrl: './gestionHabitacionesComponent.css'
 })
 export class GestionHabitacionesComponent implements OnInit {
   private fb = inject(FormBuilder);
   private habitacionService = inject(HabitacionService);
+  private cdr = inject(ChangeDetectorRef);
 
   habitaciones: HabitacionResponse[] = [];
   editandoId: number | null = null;
+  displayedColumns: string[] = ['numero', 'tipo', 'bloque', 'horaExtra', 'noche', 'estado', 'acciones'];
 
   habForm: FormGroup = this.fb.group({
     numero: ['', [Validators.required]],
@@ -35,17 +54,30 @@ export class GestionHabitacionesComponent implements OnInit {
 
   cargarHabitaciones(): void {
     this.habitacionService.listarTodas().subscribe({
-      next: (data) => (this.habitaciones = data)
-    });
+  next: (data) => {
+    this.habitaciones = data;
+    this.cdr.detectChanges();
+  }
+});
   }
 
   guardar(): void {
     if (this.habForm.invalid) {
       this.habForm.markAllAsTouched();
+      Swal.fire('Revisa los datos', 'Corrige los campos marcados en rojo antes de guardar.', 'warning');
       return;
     }
 
-    const req = this.habForm.value;
+    const raw = this.habForm.value;
+    const req = {
+      ...raw,
+      numero: raw.numero.trim(),
+      precioBloqueHoras: Number(raw.precioBloqueHoras),
+      horasBase: Number(raw.horasBase),
+      precioHoraAdicional: Number(raw.precioHoraAdicional),
+      precioNoche: Number(raw.precioNoche)
+    };
+
     if (this.editandoId) {
       this.habitacionService.actualizar(this.editandoId, req).subscribe({
         next: () => {
@@ -83,6 +115,7 @@ export class GestionHabitacionesComponent implements OnInit {
   cancelarEdicion(): void {
     this.editandoId = null;
     this.habForm.reset({
+      numero: '',
       tipo: 'MATRIMONIAL',
       precioBloqueHoras: 30,
       horasBase: 3,

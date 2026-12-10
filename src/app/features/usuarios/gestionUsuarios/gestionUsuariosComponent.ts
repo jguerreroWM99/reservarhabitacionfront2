@@ -1,6 +1,14 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { MatCardModule } from '@angular/material/card';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+import { MatSelectModule } from '@angular/material/select';
+import { MatButtonModule } from '@angular/material/button';
+import { MatIconModule } from '@angular/material/icon';
+import { MatTableModule } from '@angular/material/table';
+import { MatDatepickerModule } from '@angular/material/datepicker';
 import Swal from 'sweetalert2';
 import { UsuarioService } from '../../../core/services/usuarioService';
 import { UsuarioResponse } from '../../../models/usuarioModel';
@@ -8,23 +16,38 @@ import { UsuarioResponse } from '../../../models/usuarioModel';
 @Component({
   selector: 'app-gestion-usuarios',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [
+    CommonModule,
+    ReactiveFormsModule,
+    MatCardModule,
+    MatFormFieldModule,
+    MatInputModule,
+    MatSelectModule,
+    MatButtonModule,
+    MatIconModule,
+    MatTableModule,
+    MatDatepickerModule
+  ],
   templateUrl: './gestionUsuariosComponent.html',
   styleUrl: './gestionUsuariosComponent.css'
 })
 export class GestionUsuariosComponent implements OnInit {
   private fb = inject(FormBuilder);
   private usuarioService = inject(UsuarioService);
+  private cdr = inject(ChangeDetectorRef);
 
   usuarios: UsuarioResponse[] = [];
   editandoId: number | null = null;
+  ocultarPassword = true;
+  fechaMaxima = new Date();
+  displayedColumns: string[] = ['empleado', 'documento', 'username', 'rol', 'estado', 'acciones'];
 
   userForm: FormGroup = this.fb.group({
     tipoDocumento: ['DNI', [Validators.required]],
-    numeroDocumento: ['', [Validators.required]],
+    numeroDocumento: ['', [Validators.required, Validators.pattern(/^[a-zA-Z0-9]{8,12}$/)]],
     nombres: ['', [Validators.required]],
     apellidos: ['', [Validators.required]],
-    fechaNacimiento: ['', [Validators.required]],
+    fechaNacimiento: [null, [Validators.required]],
     email: ['', [Validators.required, Validators.email]],
     username: ['', [Validators.required]],
     password: [''],
@@ -36,18 +59,41 @@ export class GestionUsuariosComponent implements OnInit {
   }
 
   cargarUsuarios(): void {
-    this.usuarioService.listarTodos().subscribe({
-      next: (data) => (this.usuarios = data)
-    });
+  this.usuarioService.listarTodos().subscribe({
+  next: (data) => {
+    this.usuarios = data;
+    this.cdr.detectChanges();
+  }
+});
   }
 
   guardar(): void {
     if (this.userForm.invalid) {
       this.userForm.markAllAsTouched();
+      Swal.fire('Revisa los datos', 'Corrige los campos marcados en rojo antes de guardar.', 'warning');
       return;
     }
 
-    const req = this.userForm.value;
+    const raw = this.userForm.value;
+    let fechaFormateada = raw.fechaNacimiento;
+    if (raw.fechaNacimiento instanceof Date) {
+      const yyyy = raw.fechaNacimiento.getFullYear();
+      const mm = String(raw.fechaNacimiento.getMonth() + 1).padStart(2, '0');
+      const dd = String(raw.fechaNacimiento.getDate()).padStart(2, '0');
+      fechaFormateada = `${yyyy}-${mm}-${dd}`;
+    }
+
+    const req = {
+      ...raw,
+      numeroDocumento: raw.numeroDocumento.trim(),
+      nombres: raw.nombres.trim(),
+      apellidos: raw.apellidos.trim(),
+      fechaNacimiento: fechaFormateada,
+      email: raw.email.trim().toLowerCase(),
+      username: raw.username.trim(),
+      password: raw.password?.trim() || null
+    };
+
     if (this.editandoId) {
       this.usuarioService.actualizar(this.editandoId, req).subscribe({
         next: () => {
@@ -58,8 +104,8 @@ export class GestionUsuariosComponent implements OnInit {
         error: (err) => Swal.fire('Error', err.error?.mensaje || 'No se pudo actualizar', 'error')
       });
     } else {
-      if (!req.password) {
-        Swal.fire('Contraseña requerida', 'Asigna una clave inicial al nuevo empleado.', 'warning');
+      if (!req.password || req.password.length < 4) {
+        Swal.fire('Contraseña requerida', 'Asigna una clave inicial (mínimo 4 caracteres) al nuevo empleado.', 'warning');
         return;
       }
       this.usuarioService.crear(req).subscribe({
@@ -75,12 +121,18 @@ export class GestionUsuariosComponent implements OnInit {
 
   editar(u: UsuarioResponse): void {
     this.editandoId = u.id;
+    let fechaDate: Date | null = null;
+    if (u.fechaNacimiento) {
+      const [y, m, d] = u.fechaNacimiento.split('-').map(Number);
+      fechaDate = new Date(y, m - 1, d);
+    }
+
     this.userForm.patchValue({
       tipoDocumento: u.tipoDocumento,
       numeroDocumento: u.numeroDocumento,
       nombres: u.nombres,
       apellidos: u.apellidos,
-      fechaNacimiento: u.fechaNacimiento,
+      fechaNacimiento: fechaDate,
       email: u.email,
       username: u.username,
       password: '',
@@ -101,6 +153,7 @@ export class GestionUsuariosComponent implements OnInit {
 
   cancelar(): void {
     this.editandoId = null;
+    this.ocultarPassword = true;
     this.userForm.reset({ tipoDocumento: 'DNI', rol: 'RECEPCIONISTA' });
   }
 }

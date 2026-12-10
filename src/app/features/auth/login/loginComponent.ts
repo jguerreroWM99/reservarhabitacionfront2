@@ -49,15 +49,17 @@ export class LoginComponent {
     this.authService.login(this.loginForm.value).subscribe({
       next: (res) => {
         this.cargando = false;
-        Swal.fire({
-          icon: 'success',
-          title: `Bienvenido, ${res.nombres}`,
-          text: res.mensaje,
-          timer: 1500,
-          showConfirmButton: false
-        });
-        this.router.navigate(['/panel-habitaciones']);
-      },
+Swal.fire({
+  toast: true,
+  position: 'top-end',
+  icon: 'success',
+  title: `¡Bienvenido, ${res.nombres}!`,
+  showConfirmButton: false,
+  timer: 5000,
+  timerProgressBar: true
+});
+
+this.router.navigate(['/panel-habitaciones']); },
       error: (err) => {
         this.cargando = false;
         Swal.fire({

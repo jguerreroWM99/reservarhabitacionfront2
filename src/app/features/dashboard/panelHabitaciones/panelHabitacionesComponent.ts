@@ -1,16 +1,28 @@
-import { Component, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
+import { MatCardModule } from '@angular/material/card';
+import { MatButtonModule } from '@angular/material/button';
+import { MatIconModule } from '@angular/material/icon';
+import { MatButtonToggleModule } from '@angular/material/button-toggle';
+import { MatDividerModule } from '@angular/material/divider';
 import Swal from 'sweetalert2';
 import { HabitacionService } from '../../../core/services/habitacionService';
 import { ReservaService } from '../../../core/services/reservaService';
 import { HabitacionResponse } from '../../../models/habitacionModel';
 import { ReservaResponse } from '../../../models/reservaModel';
+import { ChangeDetectorRef, Component, inject, OnInit } from '@angular/core';
 
 @Component({
   selector: 'app-panel-habitaciones',
   standalone: true,
-  imports: [CommonModule],
+  imports: [
+    CommonModule,
+    MatCardModule,
+    MatButtonModule,
+    MatIconModule,
+    MatButtonToggleModule,
+    MatDividerModule
+  ],
   templateUrl: './panelHabitacionesComponent.html',
   styleUrl: './panelHabitacionesComponent.css'
 })
@@ -18,6 +30,7 @@ export class PanelHabitacionesComponent implements OnInit {
   private habitacionService = inject(HabitacionService);
   private reservaService = inject(ReservaService);
   private router = inject(Router);
+  private cdr = inject(ChangeDetectorRef);
 
   habitaciones: HabitacionResponse[] = [];
   reservasEnCurso: ReservaResponse[] = [];
@@ -29,7 +42,7 @@ export class PanelHabitacionesComponent implements OnInit {
     this.cargarDatos();
   }
 
-  cargarDatos(): void {
+ cargarDatos(): void {
     this.habitacionService.listarTodas().subscribe({
       next: (data) => {
         this.habitaciones = data;
@@ -37,6 +50,7 @@ export class PanelHabitacionesComponent implements OnInit {
           const actualizada = data.find(h => h.id === this.habitacionSeleccionada?.id);
           if (actualizada) this.seleccionarHabitacion(actualizada);
         }
+        this.cdr.detectChanges();
       }
     });
 
@@ -46,6 +60,7 @@ export class PanelHabitacionesComponent implements OnInit {
         if (this.habitacionSeleccionada) {
           this.buscarReservaActiva(this.habitacionSeleccionada.numero);
         }
+        this.cdr.detectChanges();
       }
     });
   }

@@ -3,8 +3,8 @@ export interface ClienteRequest {
   numeroDocumento: string;
   nombres: string;
   apellidos: string;
-  nacionalidad: string;
   telefono: string;
+email?: string;
 }
 
 export interface ClienteResponse {
@@ -13,6 +13,6 @@ export interface ClienteResponse {
   numeroDocumento: string;
   nombres: string;
   apellidos: string;
-  nacionalidad: string;
-  telefono: string;
+  telefono?: string;
+  email?: string;
 }

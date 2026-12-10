@@ -2,8 +2,8 @@
   <mat-card class="auth-card">
     <div class="auth-header">
       <mat-icon class="hotel-icon">apartment</mat-icon>
-      <h2>Hoteleria EL PASO</h2>
-      <p>Sistema de Control</p>
+      <h2>Hotel Reserva</h2>
+      <p>Sistema de Control y Recepción</p>
     </div>
 
     <form [formGroup]="loginForm" (ngSubmit)="iniciarSesion()">
@@ -11,6 +11,9 @@
         <mat-label>Usuario</mat-label>
         <input matInput formControlName="username" placeholder="Ej. admin" />
         <mat-icon matSuffix>person</mat-icon>
+        <mat-error *ngIf="loginForm.get('username')?.hasError('required')">
+          Ingresa tu usuario
+        </mat-error>
       </mat-form-field>
 
       <mat-form-field appearance="outline" class="full-width">
@@ -24,6 +27,9 @@
         >
           <mat-icon>{{ ocultarPassword ? 'visibility_off' : 'visibility' }}</mat-icon>
         </button>
+        <mat-error *ngIf="loginForm.get('password')?.hasError('required')">
+          Ingresa tu contraseña
+        </mat-error>
       </mat-form-field>
 
       <button mat-flat-button color="primary" type="submit" class="full-width btn-login" [disabled]="cargando">

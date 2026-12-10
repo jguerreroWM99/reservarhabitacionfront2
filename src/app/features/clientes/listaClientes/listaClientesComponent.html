@@ -3,36 +3,64 @@
     <h2>Directorio de Huéspedes</h2>
     <p>Clientes registrados automáticamente en cada ingreso</p>
   </div>
-  <input
-    type="text"
-    [(ngModel)]="filtro"
-    placeholder="Buscar por DNI, nombre o apellido..."
-    class="search-input"
-  />
+
+  <mat-form-field appearance="outline" class="search-field">
+    <mat-label>Buscar huésped</mat-label>
+    <input
+      matInput
+      [(ngModel)]="filtro"
+      placeholder="DNI, nombre, apellido o correo..."
+    />
+    <button
+      *ngIf="filtro"
+      matSuffix
+      mat-icon-button
+      type="button"
+      aria-label="Limpiar búsqueda"
+      (click)="filtro = ''"
+    >
+      <mat-icon>close</mat-icon>
+    </button>
+    <mat-icon *ngIf="!filtro" matSuffix>search</mat-icon>
+  </mat-form-field>
 </div>
 
-<div class="table-card">
-  <table>
-    <thead>
-      <tr>
-        <th>Tipo Doc.</th>
-        <th>N° Documento</th>
-        <th>Nombres y Apellidos</th>
-        <th>Nacionalidad</th>
-        <th>Teléfono</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr *ngFor="let c of clientesFiltrados">
-        <td>{{ c.tipoDocumento }}</td>
-        <td><strong>{{ c.numeroDocumento }}</strong></td>
-        <td>{{ c.nombres }} {{ c.apellidos }}</td>
-        <td>{{ c.nacionalidad }}</td>
-        <td>{{ c.telefono || '-' }}</td>
-      </tr>
-      <tr *ngIf="clientesFiltrados.length === 0">
-        <td colspan="5" class="empty">No se encontraron huéspedes.</td>
-      </tr>
-    </tbody>
-  </table>
-</div>
+<mat-card class="table-card">
+  <div class="table-wrap">
+    <table mat-table [dataSource]="clientesFiltrados" class="full-width">
+      <ng-container matColumnDef="tipoDocumento">
+        <th mat-header-cell *matHeaderCellDef>Tipo Doc.</th>
+        <td mat-cell *matCellDef="let c">
+          <span class="doc-badge">{{ c.tipoDocumento }}</span>
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="numeroDocumento">
+        <th mat-header-cell *matHeaderCellDef>N° Documento</th>
+        <td mat-cell *matCellDef="let c"><strong>{{ c.numeroDocumento }}</strong></td>
+      </ng-container>
+
+      <ng-container matColumnDef="nombreCompleto">
+        <th mat-header-cell *matHeaderCellDef>Nombres y Apellidos</th>
+        <td mat-cell *matCellDef="let c">{{ c.nombres }} {{ c.apellidos }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="telefono">
+        <th mat-header-cell *matHeaderCellDef>Teléfono</th>
+        <td mat-cell *matCellDef="let c">{{ c.telefono || '-' }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="email">
+        <th mat-header-cell *matHeaderCellDef>Correo Electrónico</th>
+        <td mat-cell *matCellDef="let c">{{ c.email || '-' }}</td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+      <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+    </table>
+
+    <div *ngIf="clientesFiltrados.length === 0" class="empty">
+      No se encontraron huéspedes registrados con ese criterio.
+    </div>
+  </div>
+</mat-card>

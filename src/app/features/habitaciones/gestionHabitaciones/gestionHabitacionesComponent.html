@@ -5,89 +5,132 @@
 
 <div class="admin-grid">
   <!-- Formulario -->
-  <div class="card">
+  <mat-card class="card">
     <h3>{{ editandoId ? 'Editar Habitación' : 'Nueva Habitación' }}</h3>
+
     <form [formGroup]="habForm" (ngSubmit)="guardar()">
-      <div class="form-group">
-        <label>Número de Habitación *</label>
-        <input type="text" formControlName="numero" placeholder="Ej. 101" />
-      </div>
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Número de Habitación</mat-label>
+        <input matInput formControlName="numero" placeholder="Ej. 101" />
+        <mat-error *ngIf="habForm.get('numero')?.hasError('required')">
+          El número de habitación es obligatorio
+        </mat-error>
+      </mat-form-field>
 
-      <div class="form-group">
-        <label>Tipo *</label>
-        <select formControlName="tipo">
-          <option value="SIMPLE">Simple</option>
-          <option value="MATRIMONIAL">Matrimonial</option>
-          <option value="DOBLE">Doble</option>
-          <option value="SUITE">Suite / Jacuzzi</option>
-        </select>
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Tipo de Habitación</mat-label>
+        <mat-select formControlName="tipo">
+          <mat-option value="SIMPLE">Simple</mat-option>
+          <mat-option value="MATRIMONIAL">Matrimonial</mat-option>
+          <mat-option value="DOBLE">Doble</mat-option>
+          <mat-option value="SUITE">Suite / Jacuzzi</mat-option>
+        </mat-select>
+      </mat-form-field>
+
+      <div class="form-row">
+        <mat-form-field appearance="outline">
+          <mat-label>Horas Base</mat-label>
+          <input matInput type="number" formControlName="horasBase" min="1" />
+          <mat-error *ngIf="habForm.get('horasBase')?.hasError('min')">
+            Mínimo 1 hora
+          </mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Precio Bloque (S/)</mat-label>
+          <input matInput type="number" formControlName="precioBloqueHoras" min="1" />
+          <mat-error *ngIf="habForm.get('precioBloqueHoras')?.hasError('min')">
+            Debe ser mayor a 0
+          </mat-error>
+        </mat-form-field>
       </div>
 
       <div class="form-row">
-        <div class="form-group">
-          <label>Horas Base</label>
-          <input type="number" formControlName="horasBase" />
-        </div>
-        <div class="form-group">
-          <label>Precio Bloque (S/)</label>
-          <input type="number" formControlName="precioBloqueHoras" />
-        </div>
+        <mat-form-field appearance="outline">
+          <mat-label>Hora Adicional (S/)</mat-label>
+          <input matInput type="number" formControlName="precioHoraAdicional" min="0" />
+          <mat-error *ngIf="habForm.get('precioHoraAdicional')?.hasError('min')">
+            No puede ser negativo
+          </mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Precio Noche (S/)</mat-label>
+          <input matInput type="number" formControlName="precioNoche" min="1" />
+          <mat-error *ngIf="habForm.get('precioNoche')?.hasError('min')">
+            Debe ser mayor a 0
+          </mat-error>
+        </mat-form-field>
       </div>
 
-      <div class="form-row">
-        <div class="form-group">
-          <label>Hora Adicional (S/)</label>
-          <input type="number" formControlName="precioHoraAdicional" />
-        </div>
-        <div class="form-group">
-          <label>Precio Noche (S/)</label>
-          <input type="number" formControlName="precioNoche" />
-        </div>
-      </div>
-
-      <div class="form-group" *ngIf="editandoId">
-        <label>Estado</label>
-        <select formControlName="estado">
-          <option value="DISPONIBLE">DISPONIBLE</option>
-          <option value="LIMPIEZA">LIMPIEZA</option>
-          <option value="OCUPADA">OCUPADA</option>
-        </select>
-      </div>
+      <mat-form-field appearance="outline" class="full-width" *ngIf="editandoId">
+        <mat-label>Estado</mat-label>
+        <mat-select formControlName="estado">
+          <mat-option value="DISPONIBLE">DISPONIBLE</mat-option>
+          <mat-option value="LIMPIEZA">LIMPIEZA</mat-option>
+          <mat-option value="OCUPADA">OCUPADA</mat-option>
+        </mat-select>
+      </mat-form-field>
 
       <div class="btn-group">
-        <button type="submit" class="btn-primary">{{ editandoId ? 'Actualizar' : 'Registrar' }}</button>
-        <button type="button" *ngIf="editandoId" class="btn-secondary" (click)="cancelarEdicion()">Cancelar</button>
+        <button mat-flat-button color="primary" type="submit" class="btn-save">
+          <mat-icon>{{ editandoId ? 'save' : 'add_circle' }}</mat-icon>
+          {{ editandoId ? 'Actualizar' : 'Registrar' }}
+        </button>
+
+        <button mat-stroked-button type="button" *ngIf="editandoId" (click)="cancelarEdicion()">
+          Cancelar
+        </button>
       </div>
     </form>
-  </div>
+  </mat-card>
 
   <!-- Tabla -->
-  <div class="card table-wrap">
-    <table>
-      <thead>
-        <tr>
-          <th>N°</th>
-          <th>Tipo</th>
-          <th>Bloque Horas</th>
-          <th>Hora Extra</th>
-          <th>Noche</th>
-          <th>Estado</th>
-          <th>Acción</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr *ngFor="let h of habitaciones">
-          <td><strong>{{ h.numero }}</strong></td>
-          <td>{{ h.tipo }}</td>
-          <td>{{ h.horasBase }}h / S/ {{ h.precioBloqueHoras }}</td>
-          <td>S/ {{ h.precioHoraAdicional }}</td>
-          <td>S/ {{ h.precioNoche }}</td>
-          <td>{{ h.estado }}</td>
-          <td>
-            <button class="btn-edit" (click)="editar(h)">Editar</button>
-          </td>
-        </tr>
-      </tbody>
+  <mat-card class="card table-wrap">
+    <table mat-table [dataSource]="habitaciones" class="full-width">
+      <ng-container matColumnDef="numero">
+        <th mat-header-cell *matHeaderCellDef>N°</th>
+        <td mat-cell *matCellDef="let h"><strong>{{ h.numero }}</strong></td>
+      </ng-container>
+
+      <ng-container matColumnDef="tipo">
+        <th mat-header-cell *matHeaderCellDef>Tipo</th>
+        <td mat-cell *matCellDef="let h">{{ h.tipo }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="bloque">
+        <th mat-header-cell *matHeaderCellDef>Bloque Horas</th>
+        <td mat-cell *matCellDef="let h">{{ h.horasBase }}h / S/ {{ h.precioBloqueHoras | number:'1.2-2' }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="horaExtra">
+        <th mat-header-cell *matHeaderCellDef>Hora Extra</th>
+        <td mat-cell *matCellDef="let h">S/ {{ h.precioHoraAdicional | number:'1.2-2' }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="noche">
+        <th mat-header-cell *matHeaderCellDef>Noche</th>
+        <td mat-cell *matCellDef="let h">S/ {{ h.precioNoche | number:'1.2-2' }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="estado">
+        <th mat-header-cell *matHeaderCellDef>Estado</th>
+        <td mat-cell *matCellDef="let h">
+          <span class="badge" [ngClass]="h.estado.toLowerCase()">{{ h.estado }}</span>
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="acciones">
+        <th mat-header-cell *matHeaderCellDef>Acción</th>
+        <td mat-cell *matCellDef="let h">
+          <button mat-icon-button color="primary" (click)="editar(h)" title="Editar habitación">
+            <mat-icon>edit</mat-icon>
+          </button>
+        </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+      <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
     </table>
-  </div>
+  </mat-card>
 </div>

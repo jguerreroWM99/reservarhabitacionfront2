@@ -1,12 +1,120 @@
-@import '../../habitaciones/gestionHabitaciones/gestionHabitacionesComponent.css';
+.page-header {
+  margin-bottom: 1.5rem;
+}
 
-.sub { display: block; color: #64748b; font-size: 0.8rem; }
-.pill { padding: 0.2rem 0.6rem; border-radius: 999px; font-size: 0.75rem; font-weight: 700; }
-.pill-on { background: #dcfce7; color: #15803d; }
-.pill-off { background: #fee2e2; color: #b91c1c; }
+.page-header h2 {
+  margin: 0;
+  color: #0f172a;
+  font-weight: 700;
+}
 
-.actions-cell { display: flex; gap: 0.4rem; }
-.btn-toggle {
-  padding: 0.35rem 0.7rem; background: #475569; color: #fff;
-  border: none; border-radius: 6px; cursor: pointer; font-size: 0.8rem;
+.page-header p {
+  margin: 0.25rem 0 0;
+  color: #64748b;
+}
+
+.admin-grid {
+  display: grid;
+  grid-template-columns: 400px 1fr;
+  gap: 1.5rem;
+  align-items: start;
+}
+
+.card {
+  padding: 1.5rem !important;
+  border-radius: 12px !important;
+  background-color: #ffffff !important;
+}
+
+.card h3 {
+  margin: 0 0 1.25rem;
+  color: #1e293b;
+  font-size: 1.1rem;
+  border-bottom: 1px solid #e2e8f0;
+  padding-bottom: 0.5rem;
+}
+
+.full-width {
+  width: 100%;
+  margin-bottom: 0.25rem;
+}
+
+.form-row-doc {
+  display: grid;
+  grid-template-columns: 135px 1fr;
+  gap: 0.75rem;
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+}
+
+.btn-group {
+  display: flex;
+  gap: 0.75rem;
+  margin-top: 0.5rem;
+}
+
+.btn-save {
+  flex: 1;
+  height: 44px;
+  background-color: #1976d2 !important;
+  color: #ffffff !important;
+}
+
+.table-wrap {
+  overflow-x: auto;
+}
+
+.user-cell {
+  display: flex;
+  flex-direction: column;
+  padding: 0.35rem 0;
+}
+
+.user-cell small {
+  color: #64748b;
+  font-size: 0.8rem;
+}
+
+.role-badge {
+  padding: 0.2rem 0.55rem;
+  border-radius: 6px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.role-badge.admin {
+  background-color: #e0e7ff;
+  color: #3730a3;
+}
+
+.role-badge.recep {
+  background-color: #f1f5f9;
+  color: #334155;
+}
+
+.pill {
+  padding: 0.25rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.pill-on {
+  background-color: #dcfce7;
+  color: #166534;
+}
+
+.pill-off {
+  background-color: #fee2e2;
+  color: #991b1b;
+}
+
+@media (max-width: 1024px) {
+  .admin-grid {
+    grid-template-columns: 1fr;
+  }
 }

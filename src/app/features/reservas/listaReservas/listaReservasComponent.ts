@@ -1,5 +1,13 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { MatCardModule } from '@angular/material/card';
+import { MatTableModule } from '@angular/material/table';
+import { MatButtonToggleModule } from '@angular/material/button-toggle';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+import { MatButtonModule } from '@angular/material/button';
+import { MatIconModule } from '@angular/material/icon';
 import Swal from 'sweetalert2';
 import { ReservaService } from '../../../core/services/reservaService';
 import { ReservaResponse } from '../../../models/reservaModel';
@@ -7,15 +15,38 @@ import { ReservaResponse } from '../../../models/reservaModel';
 @Component({
   selector: 'app-lista-reservas',
   standalone: true,
-  imports: [CommonModule],
+  imports: [
+    CommonModule,
+    FormsModule,
+    MatCardModule,
+    MatTableModule,
+    MatButtonToggleModule,
+    MatFormFieldModule,
+    MatInputModule,
+    MatButtonModule,
+    MatIconModule
+  ],
   templateUrl: './listaReservasComponent.html',
   styleUrl: './listaReservasComponent.css'
 })
 export class ListaReservasComponent implements OnInit {
   private reservaService = inject(ReservaService);
+  private cdr = inject(ChangeDetectorRef);
 
   reservas: ReservaResponse[] = [];
   soloEnCurso = true;
+  filtroTexto = '';
+  displayedColumns: string[] = [
+    'habitacion',
+    'huesped',
+    'modalidad',
+    'entrada',
+    'salida',
+    'total',
+    'pago',
+    'estado',
+    'accion'
+  ];
 
   ngOnInit(): void {
     this.cargarReservas();
@@ -26,9 +57,25 @@ export class ListaReservasComponent implements OnInit {
       ? this.reservaService.listarEnCurso()
       : this.reservaService.listarTodas();
 
-    obs.subscribe({
-      next: (data) => (this.reservas = data)
-    });
+   obs.subscribe({
+  next: (data) => {
+    this.reservas = data;
+    this.cdr.detectChanges();
+  }
+});
+  }
+
+  get reservasFiltradas(): ReservaResponse[] {
+    const term = this.filtroTexto.trim().toLowerCase();
+    if (!term) return this.reservas;
+
+    return this.reservas.filter(
+      (r) =>
+        r.numeroHabitacion.toLowerCase().includes(term) ||
+        r.clienteTitular.nombres.toLowerCase().includes(term) ||
+        r.clienteTitular.apellidos.toLowerCase().includes(term) ||
+        r.clienteTitular.numeroDocumento.toLowerCase().includes(term)
+    );
   }
 
   cambiarVista(enCurso: boolean): void {
@@ -44,6 +91,8 @@ export class ListaReservasComponent implements OnInit {
       inputPlaceholder: '0.00',
       icon: 'question',
       showCancelButton: true,
+      confirmButtonColor: '#dc2626',
+      cancelButtonColor: '#64748b',
       confirmButtonText: 'Finalizar y Cobrar',
       cancelButtonText: 'Cancelar'
     }).then((result) => {

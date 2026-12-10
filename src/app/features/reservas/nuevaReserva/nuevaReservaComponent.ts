@@ -2,6 +2,13 @@ import { Component, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
+import { MatCardModule } from '@angular/material/card';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+import { MatSelectModule } from '@angular/material/select';
+import { MatButtonModule } from '@angular/material/button';
+import { MatIconModule } from '@angular/material/icon';
+import { MatCheckboxModule } from '@angular/material/checkbox';
 import Swal from 'sweetalert2';
 import { HabitacionService } from '../../../core/services/habitacionService';
 import { ClienteService } from '../../../core/services/clienteService';
@@ -13,7 +20,17 @@ import { ReservaRequest } from '../../../models/reservaModel';
 @Component({
   selector: 'app-nueva-reserva',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [
+    CommonModule,
+    ReactiveFormsModule,
+    MatCardModule,
+    MatFormFieldModule,
+    MatInputModule,
+    MatSelectModule,
+    MatButtonModule,
+    MatIconModule,
+    MatCheckboxModule
+  ],
   templateUrl: './nuevaReservaComponent.html',
   styleUrl: './nuevaReservaComponent.css'
 })
@@ -37,19 +54,19 @@ export class NuevaReservaComponent implements OnInit {
     metodoPago: ['EFECTIVO', [Validators.required]],
     clienteTitular: this.fb.group({
       tipoDocumento: ['DNI', [Validators.required]],
-      numeroDocumento: ['', [Validators.required]],
+      numeroDocumento: ['', [Validators.required, Validators.pattern(/^[a-zA-Z0-9]{8,15}$/)]],
       nombres: ['', [Validators.required]],
       apellidos: ['', [Validators.required]],
-      nacionalidad: ['PERUANA', [Validators.required]],
-      telefono: ['']
+      telefono: ['', [Validators.pattern(/^[0-9+\s-]{7,15}$/)]],
+      email: ['', [Validators.email]]
     }),
     acompanante: this.fb.group({
       tipoDocumento: ['DNI'],
-      numeroDocumento: [''],
+      numeroDocumento: ['', [Validators.pattern(/^[a-zA-Z0-9]{8,15}$/)]],
       nombres: [''],
       apellidos: [''],
-      nacionalidad: ['PERUANA'],
-      telefono: ['']
+      telefono: [''],
+      email: ['']
     })
   });
 
@@ -108,8 +125,8 @@ export class NuevaReservaComponent implements OnInit {
           tipoDocumento: cliente.tipoDocumento,
           nombres: cliente.nombres,
           apellidos: cliente.apellidos,
-          nacionalidad: cliente.nacionalidad,
-          telefono: cliente.telefono
+          telefono: cliente.telefono || '',
+          email: cliente.email || ''
         });
         Swal.fire({
           toast: true,
@@ -129,7 +146,7 @@ export class NuevaReservaComponent implements OnInit {
   registrarIngreso(): void {
     if (this.reservaForm.invalid) {
       this.reservaForm.markAllAsTouched();
-      Swal.fire('Campos incompletos', 'Completa la habitación y los datos del huésped titular.', 'warning');
+      Swal.fire('Campos incompletos', 'Revisa los campos marcados en rojo antes de confirmar.', 'warning');
       return;
     }
 
@@ -137,14 +154,34 @@ export class NuevaReservaComponent implements OnInit {
     if (!usuario) return;
 
     const raw = this.reservaForm.value;
+    const titularLimpio = {
+      ...raw.clienteTitular,
+      numeroDocumento: raw.clienteTitular.numeroDocumento.trim(),
+      nombres: raw.clienteTitular.nombres.trim(),
+      apellidos: raw.clienteTitular.apellidos.trim(),
+      telefono: raw.clienteTitular.telefono?.trim() || null,
+      email: raw.clienteTitular.email?.trim() || null
+    };
+
+    const acompananteLimpio = this.incluirAcompanante && raw.acompanante.numeroDocumento?.trim()
+      ? {
+          ...raw.acompanante,
+          numeroDocumento: raw.acompanante.numeroDocumento.trim(),
+          nombres: raw.acompanante.nombres?.trim() || '',
+          apellidos: raw.acompanante.apellidos?.trim() || '',
+          telefono: null,
+          email: null
+        }
+      : null;
+
     const payload: ReservaRequest = {
       usuarioRegistroId: usuario.id,
       habitacionId: Number(raw.habitacionId),
       modalidad: raw.modalidad,
       cantidadTiempo: Number(raw.cantidadTiempo),
       metodoPago: raw.metodoPago,
-      clienteTitular: raw.clienteTitular,
-      acompanante: this.incluirAcompanante && raw.acompanante.numeroDocumento ? raw.acompanante : null
+      clienteTitular: titularLimpio,
+      acompanante: acompananteLimpio
     };
 
     this.guardando = true;
