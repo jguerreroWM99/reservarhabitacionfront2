@@ -2,22 +2,42 @@
   <mat-sidenav
     #drawer
     class="sidenav"
-    [mode]="esMovil ? 'over' : 'side'"
-    [opened]="!esMovil"
+    [class.collapsed]="colapsado"
+    mode="side"
+    [opened]="true"
   >
-    <!-- 1. Cabecera: Solo ícono y "Hotel Reserva" -->
+    <!-- 1. Cabecera con el botón de las 3 líneas adentro -->
     <div class="sidebar-header">
-      <mat-icon class="brand-icon">apartment</mat-icon>
-      <h4>Hotel Reserva</h4>
+      <div class="brand-group" *ngIf="!colapsado">
+        <mat-icon class="brand-icon">apartment</mat-icon>
+        <h4>Hotel Reserva</h4>
+      </div>
+      <button
+        mat-icon-button
+        type="button"
+        class="btn-toggle"
+        (click)="toggleSidebar()"
+        aria-label="Contraer o expandir menú"
+      >
+        <mat-icon>menu</mat-icon>
+      </button>
     </div>
 
     <mat-divider class="dark-divider"></mat-divider>
 
-    <!-- 2. Perfil centrado arriba del menú -->
-    <div class="profile-section">
+    <!-- 2. Perfil -->
+    <div class="profile-section" *ngIf="!colapsado">
       <mat-icon class="profile-avatar">account_circle</mat-icon>
       <strong class="profile-name">{{ usuario?.nombres }} {{ usuario?.apellidos }}</strong>
       <span class="badge-rol">{{ usuario?.rol }}</span>
+    </div>
+    <div class="profile-section-mini" *ngIf="colapsado">
+      <mat-icon
+        class="profile-avatar-mini"
+        [title]="(usuario?.nombres || '') + ' (' + (usuario?.rol || '') + ')'"
+      >
+        account_circle
+      </mat-icon>
     </div>
 
     <mat-divider class="dark-divider"></mat-divider>
@@ -28,86 +48,86 @@
         mat-list-item
         routerLink="/panel-habitaciones"
         routerLinkActive="active-link"
-        (click)="esMovil && drawer.close()"
+        [title]="colapsado ? 'Panel Habitaciones' : ''"
       >
         <mat-icon matListItemIcon>dashboard</mat-icon>
-        <span matListItemTitle>Panel Habitaciones</span>
+        <span matListItemTitle *ngIf="!colapsado">Panel Habitaciones</span>
       </a>
 
       <a
         mat-list-item
         routerLink="/reservas/nueva"
         routerLinkActive="active-link"
-        (click)="esMovil && drawer.close()"
+        [title]="colapsado ? 'Nuevo Ingreso (Check-in)' : ''"
       >
-        <mat-icon matListItemIcon>login</mat-icon>
-        <span matListItemTitle>Nuevo Ingreso (Check-in)</span>
+        <mat-icon matListItemIcon>person_add</mat-icon>
+        <span matListItemTitle *ngIf="!colapsado">Nuevo Ingreso</span>
       </a>
 
       <a
         mat-list-item
         routerLink="/reservas/lista"
         routerLinkActive="active-link"
-        (click)="esMovil && drawer.close()"
+        [title]="colapsado ? 'Reservas e Historial' : ''"
       >
         <mat-icon matListItemIcon>receipt_long</mat-icon>
-        <span matListItemTitle>Reservas e Historial</span>
+        <span matListItemTitle *ngIf="!colapsado">Reservas</span>
       </a>
 
       <a
         mat-list-item
         routerLink="/clientes"
         routerLinkActive="active-link"
-        (click)="esMovil && drawer.close()"
+        [title]="colapsado ? 'Huéspedes' : ''"
       >
         <mat-icon matListItemIcon>people</mat-icon>
-        <span matListItemTitle>Huéspedes</span>
+        <span matListItemTitle *ngIf="!colapsado">Huéspedes</span>
       </a>
 
       <!-- Opciones exclusivas para ADMIN -->
       <ng-container *ngIf="esAdmin">
         <mat-divider class="dark-divider nav-divider"></mat-divider>
-        <div mat-subheader class="section-title">Administración</div>
+        <div mat-subheader class="section-title" *ngIf="!colapsado">Administración</div>
 
         <a
           mat-list-item
           routerLink="/habitaciones/gestion"
           routerLinkActive="active-link"
-          (click)="esMovil && drawer.close()"
+          [title]="colapsado ? 'Configurar Habitaciones' : ''"
         >
           <mat-icon matListItemIcon>meeting_room</mat-icon>
-          <span matListItemTitle>Configurar Habitaciones</span>
+          <span matListItemTitle *ngIf="!colapsado">Configurar Habitaciones</span>
         </a>
 
         <a
           mat-list-item
           routerLink="/usuarios/gestion"
           routerLinkActive="active-link"
-          (click)="esMovil && drawer.close()"
+          [title]="colapsado ? 'Personal y Roles' : ''"
         >
           <mat-icon matListItemIcon>manage_accounts</mat-icon>
-          <span matListItemTitle>Personal y Roles</span>
+          <span matListItemTitle *ngIf="!colapsado">Personal</span>
         </a>
       </ng-container>
     </mat-nav-list>
 
     <!-- 4. Cerrar Sesión fijo al fondo -->
     <div class="sidebar-footer">
-      <button mat-flat-button class="btn-logout" (click)="cerrarSesion()">
+      <button
+        mat-flat-button
+        class="btn-logout"
+        [class.btn-logout-mini]="colapsado"
+        (click)="cerrarSesion()"
+        [title]="colapsado ? 'Cerrar Sesión' : ''"
+      >
         <mat-icon>logout</mat-icon>
-        Cerrar Sesión
+        <span *ngIf="!colapsado">Cerrar Sesión</span>
       </button>
     </div>
   </mat-sidenav>
 
-  <mat-sidenav-content class="sidenav-content">
-    <mat-toolbar class="top-toolbar" *ngIf="esMovil">
-      <button mat-icon-button type="button" (click)="drawer.toggle()" aria-label="Abrir menú">
-        <mat-icon>menu</mat-icon>
-      </button>
-      <span>Hotel Reserva</span>
-    </mat-toolbar>
-
+  <!-- Sin barra superior negra -->
+  <mat-sidenav-content class="sidenav-content" [class.content-expanded]="colapsado">
     <main class="main-content">
       <router-outlet></router-outlet>
     </main>

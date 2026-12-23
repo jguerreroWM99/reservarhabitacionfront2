@@ -14,13 +14,18 @@
   <div class="toolbar">
     <mat-form-field appearance="outline" class="search-field">
       <mat-label>Buscar por habitación, huésped o documento</mat-label>
-      <input matInput [(ngModel)]="filtroTexto" placeholder="Ej. 101 o 74125896" />
+      <input
+        matInput
+        [(ngModel)]="filtroTexto"
+        (input)="buscar()"
+        placeholder="Ej. 101 o 74125896"
+      />
       <mat-icon matSuffix>search</mat-icon>
     </mat-form-field>
   </div>
 
   <div class="table-wrap">
-    <table mat-table [dataSource]="reservasFiltradas" class="full-width">
+    <table mat-table [dataSource]="reservas" class="full-width">
       <ng-container matColumnDef="habitacion">
         <th mat-header-cell *matHeaderCellDef>Hab.</th>
         <td mat-cell *matCellDef="let r"><strong>{{ r.numeroHabitacion }}</strong></td>
@@ -90,8 +95,18 @@
       <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
     </table>
 
-    <div *ngIf="reservasFiltradas.length === 0" class="empty-row">
+    <div *ngIf="reservas.length === 0" class="empty-row">
       No hay registros para mostrar.
     </div>
   </div>
+
+  <mat-paginator
+    [length]="totalElements"
+    [pageSize]="pageSize"
+    [pageIndex]="pageIndex"
+    [pageSizeOptions]="[5, 10, 20]"
+    (page)="cambiarPagina($event)"
+    showFirstLastButtons
+    aria-label="Paginación de reservas">
+  </mat-paginator>
 </mat-card>

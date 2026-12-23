@@ -8,49 +8,96 @@
   background-color: #0f172a !important;
   color: #f8fafc;
   border-right: none;
+  border-radius: 0 !important; /* Esquinas totalmente rectas */
+  transition: width 0.25s ease !important;
+  overflow-x: hidden;
 }
 
-/* Fuerza al contenedor interno de Angular Material a distribuir de arriba hacia abajo */
+.sidenav.collapsed {
+  width: 74px !important;
+}
+
+/* Reajusta el contenido principal suavemente al contraer/expandir */
+.sidenav-content {
+  margin-left: 265px !important;
+  transition: margin-left 0.25s ease !important;
+}
+
+.sidenav-content.content-expanded {
+  margin-left: 74px !important;
+}
+
 ::ng-deep .sidenav .mat-drawer-inner-container {
   display: flex !important;
   flex-direction: column !important;
   height: 100% !important;
+  overflow-x: hidden !important;
+  border-radius: 0 !important;
 }
 
 .dark-divider {
   border-top-color: #1e293b !important;
 }
 
-/* 1. Cabecera */
+/* 1. Cabecera con logo y botón hamburguesa adentro */
 .sidebar-header {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
-  padding: 1.25rem 1.25rem;
+  justify-content: space-between;
+  padding: 1rem 0.75rem 1rem 1.15rem;
+  white-space: nowrap;
+}
+
+.brand-group {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.sidenav.collapsed .sidebar-header {
+  justify-content: center;
+  padding: 1rem 0;
 }
 
 .brand-icon {
-  font-size: 30px;
-  width: 30px;
-  height: 30px;
+  font-size: 28px;
+  width: 28px;
+  height: 28px;
   color: #38bdf8;
+  flex-shrink: 0;
 }
 
 .sidebar-header h4 {
   margin: 0;
-  font-size: 1.2rem;
+  font-size: 1.15rem;
   font-weight: 700;
   color: #ffffff;
   letter-spacing: 0.3px;
 }
 
-/* 2. Perfil centrado */
+.btn-toggle {
+  color: #cbd5e1 !important;
+}
+
+.btn-toggle:hover {
+  background-color: #1e293b !important;
+  color: #ffffff !important;
+}
+
+/* 2. Perfil */
 .profile-section {
   display: flex;
   flex-direction: column;
   align-items: center;
   text-align: center;
   padding: 1.25rem 1rem;
+  background-color: #1e293b55;
+}
+
+.profile-section-mini {
+  display: flex;
+  justify-content: center;
+  padding: 0.85rem 0;
   background-color: #1e293b55;
 }
 
@@ -62,17 +109,18 @@
   margin-bottom: 0.5rem;
 }
 
+.profile-avatar-mini {
+  font-size: 34px;
+  width: 34px;
+  height: 34px;
+  color: #94a3b8;
+}
+
 .profile-name {
   font-size: 0.95rem;
   font-weight: 600;
   color: #f8fafc;
   line-height: 1.3;
-}
-
-.profile-username {
-  font-size: 0.8rem;
-  color: #94a3b8;
-  margin-top: 0.15rem;
 }
 
 .badge-rol {
@@ -91,6 +139,7 @@
   flex: 1;
   padding: 0.75rem 0.65rem !important;
   overflow-y: auto;
+  overflow-x: hidden;
 }
 
 .nav-list a[mat-list-item] {
@@ -98,7 +147,16 @@
   margin-bottom: 0.25rem;
 }
 
-/* Textos e íconos claros sobre fondo oscuro */
+.sidenav.collapsed .nav-list a[mat-list-item] {
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+  justify-content: center;
+}
+
+.sidenav.collapsed .nav-list mat-icon {
+  margin: 0 auto !important;
+}
+
 ::ng-deep .nav-list .mdc-list-item__primary-text {
   color: #cbd5e1 !important;
   font-size: 0.9rem !important;
@@ -144,6 +202,12 @@
   border-top: 1px solid #1e293b;
 }
 
+.sidenav.collapsed .sidebar-footer {
+  padding: 0.75rem 0.5rem;
+  display: flex;
+  justify-content: center;
+}
+
 .btn-logout {
   width: 100%;
   height: 42px;
@@ -153,12 +217,14 @@
   border-radius: 8px;
 }
 
-.top-toolbar {
-  background-color: #0f172a;
-  color: #ffffff;
-  position: sticky;
-  top: 0;
-  z-index: 10;
+.btn-logout-mini {
+  min-width: 44px !important;
+  width: 44px !important;
+  padding: 0 !important;
+}
+
+.btn-logout-mini mat-icon {
+  margin: 0 !important;
 }
 
 .main-content {

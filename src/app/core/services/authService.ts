@@ -15,7 +15,7 @@ export class AuthService {
   login(request: LoginRequest): Observable<LoginResponse> {
     return this.http.post<LoginResponse>(`${this.apiUrl}/login`, request).pipe(
       tap(response => {
-        localStorage.setItem(this.STORAGE_KEY, JSON.stringify(response));
+        sessionStorage.setItem(this.STORAGE_KEY, JSON.stringify(response));
       })
     );
   }
@@ -25,7 +25,7 @@ export class AuthService {
   }
 
   obtenerUsuarioActual(): LoginResponse | null {
-    const data = localStorage.getItem(this.STORAGE_KEY);
+    const data = sessionStorage.getItem(this.STORAGE_KEY);
     return data ? JSON.parse(data) : null;
   }
 
@@ -42,6 +42,6 @@ export class AuthService {
   }
 
   cerrarSesion(): void {
-    localStorage.removeItem(this.STORAGE_KEY);
+    sessionStorage.removeItem(this.STORAGE_KEY);
   }
 }

@@ -24,13 +24,22 @@
 }
 
 .table-card {
+  display: flex;
+  flex-direction: column;
   padding: 1.5rem !important;
   border-radius: 12px !important;
   background-color: #ffffff !important;
 }
 
 .table-wrap {
+  min-height: 540px;
   overflow-x: auto;
+}
+
+.table-card mat-paginator {
+  margin-top: auto;
+  width: 100%;
+  box-sizing: border-box;
 }
 
 .full-width {

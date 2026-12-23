@@ -20,11 +20,13 @@
       <mat-form-field appearance="outline" class="full-width">
         <mat-label>Tipo de Habitación</mat-label>
         <mat-select formControlName="tipo">
-          <mat-option value="SIMPLE">Simple</mat-option>
-          <mat-option value="MATRIMONIAL">Matrimonial</mat-option>
-          <mat-option value="DOBLE">Doble</mat-option>
-          <mat-option value="SUITE">Suite / Jacuzzi</mat-option>
+          <mat-option *ngFor="let t of tiposHabitacion" [value]="t.nombre">
+            {{ t.nombre }}
+          </mat-option>
         </mat-select>
+        <mat-error *ngIf="habForm.get('tipo')?.hasError('required')">
+          Selecciona un tipo de habitación
+        </mat-error>
       </mat-form-field>
 
       <div class="form-row">
@@ -72,13 +74,18 @@
         </mat-select>
       </mat-form-field>
 
-      <div class="btn-group">
-        <button mat-flat-button color="primary" type="submit" class="btn-save">
+      <div class="btn-column">
+        <button mat-stroked-button color="primary" type="button" class="btn-full" (click)="abrirModalTipos()">
+          <mat-icon>add_circle</mat-icon>
+          Agregar Habitación
+        </button>
+
+        <button mat-flat-button color="primary" type="submit" class="btn-save btn-full">
           <mat-icon>{{ editandoId ? 'save' : 'add_circle' }}</mat-icon>
           {{ editandoId ? 'Actualizar' : 'Registrar' }}
         </button>
 
-        <button mat-stroked-button type="button" *ngIf="editandoId" (click)="cancelarEdicion()">
+        <button mat-stroked-button type="button" class="btn-full" *ngIf="editandoId" (click)="cancelarEdicion()">
           Cancelar
         </button>
       </div>
@@ -132,5 +139,15 @@
       <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
       <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
     </table>
+
+    <mat-paginator
+      [length]="totalElements"
+      [pageSize]="pageSize"
+      [pageIndex]="pageIndex"
+      [pageSizeOptions]="[5, 10, 20]"
+      (page)="cambiarPagina($event)"
+      showFirstLastButtons
+      aria-label="Paginación de habitaciones">
+    </mat-paginator>
   </mat-card>
 </div>

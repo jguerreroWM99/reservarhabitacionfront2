@@ -1,6 +1,6 @@
-import { ChangeDetectorRef, Component, inject, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, inject, OnInit, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { FormBuilder, FormGroup, FormGroupDirective, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatCardModule } from '@angular/material/card';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
@@ -8,6 +8,7 @@ import { MatSelectModule } from '@angular/material/select';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTableModule } from '@angular/material/table';
+import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 import { MatDatepickerModule } from '@angular/material/datepicker';
 import Swal from 'sweetalert2';
 import { UsuarioService } from '../../../core/services/usuarioService';
@@ -26,6 +27,7 @@ import { UsuarioResponse } from '../../../models/usuarioModel';
     MatButtonModule,
     MatIconModule,
     MatTableModule,
+    MatPaginatorModule,
     MatDatepickerModule
   ],
   templateUrl: './gestionUsuariosComponent.html',
@@ -35,12 +37,18 @@ export class GestionUsuariosComponent implements OnInit {
   private fb = inject(FormBuilder);
   private usuarioService = inject(UsuarioService);
   private cdr = inject(ChangeDetectorRef);
+  @ViewChild(FormGroupDirective) formDirective?: FormGroupDirective;
 
   usuarios: UsuarioResponse[] = [];
   editandoId: number | null = null;
   ocultarPassword = true;
   fechaMaxima = new Date();
   displayedColumns: string[] = ['empleado', 'documento', 'username', 'rol', 'estado', 'acciones'];
+
+  // Paginación (10 por página)
+  pageIndex = 0;
+  pageSize = 10;
+  totalElements = 0;
 
   userForm: FormGroup = this.fb.group({
     tipoDocumento: ['DNI', [Validators.required]],
@@ -59,12 +67,19 @@ export class GestionUsuariosComponent implements OnInit {
   }
 
   cargarUsuarios(): void {
-  this.usuarioService.listarTodos().subscribe({
-  next: (data) => {
-    this.usuarios = data;
-    this.cdr.detectChanges();
+    this.usuarioService.listarPaginado(this.pageIndex, this.pageSize).subscribe({
+      next: (res) => {
+        this.usuarios = res.content;
+        this.totalElements = res.totalElements;
+        this.cdr.detectChanges();
+      }
+    });
   }
-});
+
+  cambiarPagina(event: PageEvent): void {
+    this.pageIndex = event.pageIndex;
+    this.pageSize = event.pageSize;
+    this.cargarUsuarios();
   }
 
   guardar(): void {
@@ -154,6 +169,22 @@ export class GestionUsuariosComponent implements OnInit {
   cancelar(): void {
     this.editandoId = null;
     this.ocultarPassword = true;
-    this.userForm.reset({ tipoDocumento: 'DNI', rol: 'RECEPCIONISTA' });
+    const valoresIniciales = {
+      tipoDocumento: 'DNI',
+      numeroDocumento: '',
+      nombres: '',
+      apellidos: '',
+      fechaNacimiento: null,
+      email: '',
+      username: '',
+      password: '',
+      rol: 'RECEPCIONISTA'
+    };
+
+    if (this.formDirective) {
+      this.formDirective.resetForm(valoresIniciales);
+    } else {
+      this.userForm.reset(valoresIniciales);
+    }
   }
 }

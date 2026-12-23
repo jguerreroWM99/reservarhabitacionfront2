@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { MatCardModule } from '@angular/material/card';
 import { MatTableModule } from '@angular/material/table';
+import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatIconModule } from '@angular/material/icon';
@@ -18,6 +19,7 @@ import { ClienteResponse } from '../../../models/clienteModel';
     FormsModule,
     MatCardModule,
     MatTableModule,
+    MatPaginatorModule,
     MatFormFieldModule,
     MatInputModule,
     MatIconModule,
@@ -34,24 +36,41 @@ export class ListaClientesComponent implements OnInit {
   filtro = '';
   displayedColumns: string[] = ['tipoDocumento', 'numeroDocumento', 'nombreCompleto', 'telefono', 'email'];
 
+  // Paginación (10 por página)
+  pageIndex = 0;
+  pageSize = 10;
+  totalElements = 0;
+
   ngOnInit(): void {
-    this.clienteService.listarTodos().subscribe({
-  next: (data) => {
-    this.clientes = data;
-    this.cdr.detectChanges();
-  }
-});
+    this.cargarClientes();
   }
 
-  get clientesFiltrados(): ClienteResponse[] {
-    const q = this.filtro.toLowerCase().trim();
-    if (!q) return this.clientes;
-    return this.clientes.filter(
-      (c) =>
-        c.numeroDocumento.toLowerCase().includes(q) ||
-        c.nombres.toLowerCase().includes(q) ||
-        c.apellidos.toLowerCase().includes(q) ||
-        (c.email && c.email.toLowerCase().includes(q))
-    );
+  cargarClientes(): void {
+    this.clienteService
+      .listarPaginado(this.pageIndex, this.pageSize, this.filtro)
+      .subscribe({
+        next: (res) => {
+          this.clientes = res.content;
+          this.totalElements = res.totalElements;
+          this.cdr.detectChanges();
+        }
+      });
+  }
+
+  buscar(): void {
+    this.pageIndex = 0;
+    this.cargarClientes();
+  }
+
+  limpiarBusqueda(): void {
+    this.filtro = '';
+    this.pageIndex = 0;
+    this.cargarClientes();
+  }
+
+  cambiarPagina(event: PageEvent): void {
+    this.pageIndex = event.pageIndex;
+    this.pageSize = event.pageSize;
+    this.cargarClientes();
   }
 }

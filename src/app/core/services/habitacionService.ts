@@ -3,6 +3,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { HabitacionRequest, HabitacionResponse } from '../../models/habitacionModel';
+import { PageResponse } from '../../models/pagemodel';
 
 @Injectable({
   providedIn: 'root'
@@ -13,6 +14,18 @@ export class HabitacionService {
 
   listarTodas(): Observable<HabitacionResponse[]> {
     return this.http.get<HabitacionResponse[]>(this.apiUrl);
+  }
+
+  listarPaginado(page: number, size: number, estado?: string): Observable<PageResponse<HabitacionResponse>> {
+    let params = new HttpParams()
+      .set('page', page.toString())
+      .set('size', size.toString());
+
+    if (estado && estado !== 'TODAS') {
+      params = params.set('estado', estado);
+    }
+
+    return this.http.get<PageResponse<HabitacionResponse>>(`${this.apiUrl}/paginado`, { params });
   }
 
   listarPorEstado(estado: string): Observable<HabitacionResponse[]> {
@@ -31,4 +44,9 @@ export class HabitacionService {
     const params = new HttpParams().set('estado', estado);
     return this.http.patch<HabitacionResponse>(`${this.apiUrl}/${id}/estado`, {}, { params });
   }
+  obtenerConteoEstados(): Observable<{ todas: number; disponibles: number; ocupadas: number; limpieza: number }> {
+  return this.http.get<{ todas: number; disponibles: number; ocupadas: number; limpieza: number }>(
+    `${this.apiUrl}/conteo-estados`
+  );
+}
 }

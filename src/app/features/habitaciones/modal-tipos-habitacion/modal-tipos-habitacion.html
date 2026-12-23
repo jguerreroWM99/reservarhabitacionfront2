@@ -1,0 +1,62 @@
+<h2 mat-dialog-title class="modal-title">
+  <mat-icon>category</mat-icon>
+  Tipos de Habitación
+</h2>
+
+<mat-dialog-content>
+  <form [formGroup]="tipoForm" (ngSubmit)="guardar()" class="tipo-form">
+    <mat-form-field appearance="outline" class="input-nombre">
+      <mat-label>{{ editandoId ? 'Editar tipo' : 'Nuevo tipo de habitación' }}</mat-label>
+      <input matInput formControlName="nombre" placeholder="Ej. PRESIDENCIAL, TEMÁTICA" />
+      <mat-error *ngIf="tipoForm.get('nombre')?.hasError('required')">
+        El nombre es obligatorio
+      </mat-error>
+      <mat-error *ngIf="tipoForm.get('nombre')?.hasError('minlength')">
+        Mínimo 3 caracteres
+      </mat-error>
+    </mat-form-field>
+
+    <button mat-flat-button color="primary" type="submit" class="btn-accion">
+      <mat-icon>{{ editandoId ? 'save' : 'add' }}</mat-icon>
+      {{ editandoId ? 'Guardar' : 'Agregar' }}
+    </button>
+
+    <button mat-stroked-button type="button" *ngIf="editandoId" (click)="cancelarEdicion()" class="btn-accion">
+      Cancelar
+    </button>
+  </form>
+
+  <div class="tabla-container">
+    <table mat-table [dataSource]="tipos" class="full-width">
+      <ng-container matColumnDef="nombre">
+        <th mat-header-cell *matHeaderCellDef>Nombre</th>
+        <td mat-cell *matCellDef="let t"><strong>{{ t.nombre }}</strong></td>
+      </ng-container>
+
+     <ng-container matColumnDef="acciones">
+  <th mat-header-cell *matHeaderCellDef class="col-acciones">Acciones</th>
+  <td mat-cell *matCellDef="let t" class="col-acciones">
+    <div class="acciones-group">
+      <button mat-icon-button type="button" color="primary" (click)="editar(t)" title="Editar">
+        <mat-icon>edit</mat-icon>
+      </button>
+      <button mat-icon-button type="button" color="warn" (click)="eliminar(t)" title="Eliminar">
+        <mat-icon>delete</mat-icon>
+      </button>
+    </div>
+  </td>
+</ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+      <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+    </table>
+
+    <div *ngIf="tipos.length === 0" class="empty">
+      No hay tipos de habitación registrados.
+    </div>
+  </div>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-flat-button color="primary" (click)="cerrar()">Listo</button>
+</mat-dialog-actions>

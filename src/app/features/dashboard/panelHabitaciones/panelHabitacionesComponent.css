@@ -25,10 +25,25 @@
   align-items: start;
 }
 
+.rooms-column {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 740px; /* Ajusta este número si aún sube o baja unos píxeles */
+}
+
 .rooms-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  grid-template-columns: repeat(3, 1fr);
   gap: 1rem;
+  align-content: start;
+}
+
+.rooms-column mat-paginator {
+  margin-top: 1rem;
+  border-radius: 10px;
+  width: 100%;
+  box-sizing: border-box;
 }
 
 .room-card {
@@ -270,5 +285,9 @@
 @media (max-width: 960px) {
   .split-workspace {
     grid-template-columns: 1fr;
+  }
+
+  .rooms-grid {
+    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
   }
 }

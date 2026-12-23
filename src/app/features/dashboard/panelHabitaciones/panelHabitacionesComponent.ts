@@ -1,3 +1,4 @@
+import { ChangeDetectorRef, Component, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { MatCardModule } from '@angular/material/card';
@@ -5,12 +6,12 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatButtonToggleModule } from '@angular/material/button-toggle';
 import { MatDividerModule } from '@angular/material/divider';
+import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 import Swal from 'sweetalert2';
 import { HabitacionService } from '../../../core/services/habitacionService';
 import { ReservaService } from '../../../core/services/reservaService';
 import { HabitacionResponse } from '../../../models/habitacionModel';
 import { ReservaResponse } from '../../../models/reservaModel';
-import { ChangeDetectorRef, Component, inject, OnInit } from '@angular/core';
 
 @Component({
   selector: 'app-panel-habitaciones',
@@ -21,7 +22,8 @@ import { ChangeDetectorRef, Component, inject, OnInit } from '@angular/core';
     MatButtonModule,
     MatIconModule,
     MatButtonToggleModule,
-    MatDividerModule
+    MatDividerModule,
+    MatPaginatorModule
   ],
   templateUrl: './panelHabitacionesComponent.html',
   styleUrl: './panelHabitacionesComponent.css'
@@ -38,18 +40,39 @@ export class PanelHabitacionesComponent implements OnInit {
   reservaActivaSeleccionada: ReservaResponse | null = null;
   filtroEstado: string = 'TODAS';
 
+  // Paginación 3x4 = 12 habitaciones por página
+  pageIndex = 0;
+  pageSize = 12;
+  totalElements = 0;
+
+  // Contadores por estado
+  conteoEstados = {
+    todas: 0,
+    disponibles: 0,
+    ocupadas: 0,
+    limpieza: 0
+  };
+
   ngOnInit(): void {
     this.cargarDatos();
   }
 
- cargarDatos(): void {
-    this.habitacionService.listarTodas().subscribe({
-      next: (data) => {
-        this.habitaciones = data;
+  cargarDatos(): void {
+    this.habitacionService.listarPaginado(this.pageIndex, this.pageSize, this.filtroEstado).subscribe({
+      next: (res) => {
+        this.habitaciones = res.content;
+        this.totalElements = res.totalElements;
         if (this.habitacionSeleccionada) {
-          const actualizada = data.find(h => h.id === this.habitacionSeleccionada?.id);
+          const actualizada = res.content.find(h => h.id === this.habitacionSeleccionada?.id);
           if (actualizada) this.seleccionarHabitacion(actualizada);
         }
+        this.cdr.detectChanges();
+      }
+    });
+
+    this.habitacionService.obtenerConteoEstados().subscribe({
+      next: (res) => {
+        this.conteoEstados = res;
         this.cdr.detectChanges();
       }
     });
@@ -65,9 +88,16 @@ export class PanelHabitacionesComponent implements OnInit {
     });
   }
 
-  get habitacionesFiltradas(): HabitacionResponse[] {
-    if (this.filtroEstado === 'TODAS') return this.habitaciones;
-    return this.habitaciones.filter(h => h.estado === this.filtroEstado);
+  cambiarFiltro(nuevoEstado: string): void {
+    this.filtroEstado = nuevoEstado;
+    this.pageIndex = 0;
+    this.cargarDatos();
+  }
+
+  cambiarPagina(event: PageEvent): void {
+    this.pageIndex = event.pageIndex;
+    this.pageSize = event.pageSize;
+    this.cargarDatos();
   }
 
   seleccionarHabitacion(habitacion: HabitacionResponse): void {

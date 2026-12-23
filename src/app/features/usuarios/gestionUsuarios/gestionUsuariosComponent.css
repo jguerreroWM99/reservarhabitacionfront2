@@ -65,7 +65,17 @@
 }
 
 .table-wrap {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 620px; /* Reserva el alto de ~10 filas + paginador */
   overflow-x: auto;
+}
+
+.table-wrap mat-paginator {
+  margin-top: auto;
+  width: 100%;
+  box-sizing: border-box;
 }
 
 .user-cell {

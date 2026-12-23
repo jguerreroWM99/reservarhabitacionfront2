@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { MatCardModule } from '@angular/material/card';
 import { MatTableModule } from '@angular/material/table';
+import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 import { MatButtonToggleModule } from '@angular/material/button-toggle';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
@@ -20,6 +21,7 @@ import { ReservaResponse } from '../../../models/reservaModel';
     FormsModule,
     MatCardModule,
     MatTableModule,
+    MatPaginatorModule,
     MatButtonToggleModule,
     MatFormFieldModule,
     MatInputModule,
@@ -36,6 +38,12 @@ export class ListaReservasComponent implements OnInit {
   reservas: ReservaResponse[] = [];
   soloEnCurso = true;
   filtroTexto = '';
+
+  // Paginación (10 por página)
+  pageIndex = 0;
+  pageSize = 10;
+  totalElements = 0;
+
   displayedColumns: string[] = [
     'habitacion',
     'huesped',
@@ -53,33 +61,32 @@ export class ListaReservasComponent implements OnInit {
   }
 
   cargarReservas(): void {
-    const obs = this.soloEnCurso
-      ? this.reservaService.listarEnCurso()
-      : this.reservaService.listarTodas();
-
-   obs.subscribe({
-  next: (data) => {
-    this.reservas = data;
-    this.cdr.detectChanges();
+    const estado = this.soloEnCurso ? 'EN_CURSO' : 'TODAS';
+    this.reservaService
+      .listarPaginado(this.pageIndex, this.pageSize, estado, this.filtroTexto)
+      .subscribe({
+        next: (res) => {
+          this.reservas = res.content;
+          this.totalElements = res.totalElements;
+          this.cdr.detectChanges();
+        }
+      });
   }
-});
-  }
 
-  get reservasFiltradas(): ReservaResponse[] {
-    const term = this.filtroTexto.trim().toLowerCase();
-    if (!term) return this.reservas;
-
-    return this.reservas.filter(
-      (r) =>
-        r.numeroHabitacion.toLowerCase().includes(term) ||
-        r.clienteTitular.nombres.toLowerCase().includes(term) ||
-        r.clienteTitular.apellidos.toLowerCase().includes(term) ||
-        r.clienteTitular.numeroDocumento.toLowerCase().includes(term)
-    );
+  buscar(): void {
+    this.pageIndex = 0;
+    this.cargarReservas();
   }
 
   cambiarVista(enCurso: boolean): void {
     this.soloEnCurso = enCurso;
+    this.pageIndex = 0;
+    this.cargarReservas();
+  }
+
+  cambiarPagina(event: PageEvent): void {
+    this.pageIndex = event.pageIndex;
+    this.pageSize = event.pageSize;
     this.cargarReservas();
   }
 

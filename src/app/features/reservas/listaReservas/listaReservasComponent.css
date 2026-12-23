@@ -19,6 +19,8 @@
 }
 
 .table-card {
+  display: flex;
+  flex-direction: column;
   padding: 1.5rem !important;
   border-radius: 12px !important;
   background-color: #ffffff !important;
@@ -32,11 +34,18 @@
 
 .search-field {
   width: 100%;
-  max-width: 380px;
+  max-width: 500px;
 }
 
 .table-wrap {
+  min-height: 690px; /* Reserva el alto de ~10 filas para fijar el paginador */
   overflow-x: auto;
+}
+
+.table-card mat-paginator {
+  margin-top: auto;
+  width: 100%;
+  box-sizing: border-box;
 }
 
 .full-width {

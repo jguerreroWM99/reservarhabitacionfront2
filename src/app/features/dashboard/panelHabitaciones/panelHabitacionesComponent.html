@@ -4,45 +4,57 @@
     <p>Haz clic en una habitación para ver su detalle y gestionar ingresos o salidas</p>
   </div>
 
-  <mat-button-toggle-group [(value)]="filtroEstado" aria-label="Filtro de estado">
-    <mat-button-toggle value="TODAS">Todas ({{ habitaciones.length }})</mat-button-toggle>
-    <mat-button-toggle value="DISPONIBLE">Disponibles</mat-button-toggle>
-    <mat-button-toggle value="OCUPADA">Ocupadas</mat-button-toggle>
-    <mat-button-toggle value="LIMPIEZA">Limpieza</mat-button-toggle>
+ <mat-button-toggle-group [value]="filtroEstado" (change)="cambiarFiltro($event.value)" aria-label="Filtro de estado">
+    <mat-button-toggle value="TODAS">Todas ({{ conteoEstados.todas }})</mat-button-toggle>
+    <mat-button-toggle value="DISPONIBLE">Disponibles ({{ conteoEstados.disponibles }})</mat-button-toggle>
+    <mat-button-toggle value="OCUPADA">Ocupadas ({{ conteoEstados.ocupadas }})</mat-button-toggle>
+    <mat-button-toggle value="LIMPIEZA">Limpieza ({{ conteoEstados.limpieza }})</mat-button-toggle>
   </mat-button-toggle-group>
 </div>
 
 <div class="split-workspace">
-  <!-- Zona Izquierda: Cuadrícula de Habitaciones -->
-  <div class="rooms-grid">
-    <mat-card
-      *ngFor="let hab of habitacionesFiltradas"
-      class="room-card"
-      [ngClass]="hab.estado.toLowerCase()"
-      [class.selected]="habitacionSeleccionada?.id === hab.id"
-      (click)="seleccionarHabitacion(hab)"
-    >
-      <div class="room-top">
-        <span class="room-number">
-          <mat-icon class="room-icon">meeting_room</mat-icon>
-          Hab. {{ hab.numero }}
-        </span>
-        <span class="room-badge">{{ hab.estado }}</span>
-      </div>
+  <!-- Zona Izquierda: Cuadrícula 3x4 + Paginador -->
+  <div class="rooms-column">
+    <div class="rooms-grid">
+      <mat-card
+        *ngFor="let hab of habitaciones"
+        class="room-card"
+        [ngClass]="hab.estado.toLowerCase()"
+        [class.selected]="habitacionSeleccionada?.id === hab.id"
+        (click)="seleccionarHabitacion(hab)"
+      >
+        <div class="room-top">
+          <span class="room-number">
+            <mat-icon class="room-icon">meeting_room</mat-icon>
+            Hab. {{ hab.numero }}
+          </span>
+          <span class="room-badge">{{ hab.estado }}</span>
+        </div>
 
-      <div class="room-type">{{ hab.tipo }}</div>
+        <div class="room-type">{{ hab.tipo }}</div>
 
-      <mat-divider></mat-divider>
-      <div class="room-prices">
-        <span>{{ hab.horasBase }}h: <strong>S/ {{ hab.precioBloqueHoras }}</strong></span>
-        <span>Noche: <strong>S/ {{ hab.precioNoche }}</strong></span>
-      </div>
-    </mat-card>
+        <mat-divider></mat-divider>
+        <div class="room-prices">
+          <span>{{ hab.horasBase }}h: <strong>S/ {{ hab.precioBloqueHoras }}</strong></span>
+          <span>Noche: <strong>S/ {{ hab.precioNoche }}</strong></span>
+        </div>
+      </mat-card>
 
-    <mat-card *ngIf="habitacionesFiltradas.length === 0" class="empty-state">
-      <mat-icon>info</mat-icon>
-      <p>No hay habitaciones en este estado.</p>
-    </mat-card>
+      <mat-card *ngIf="habitaciones.length === 0" class="empty-state">
+        <mat-icon>info</mat-icon>
+        <p>No hay habitaciones en este estado.</p>
+      </mat-card>
+    </div>
+
+    <mat-paginator
+      [length]="totalElements"
+      [pageSize]="pageSize"
+      [pageIndex]="pageIndex"
+      [pageSizeOptions]="[6, 12, 24]"
+      (page)="cambiarPagina($event)"
+      showFirstLastButtons
+      aria-label="Paginación de habitaciones">
+    </mat-paginator>
   </div>
 
   <!-- Zona Derecha: Panel de Detalle -->
