@@ -111,8 +111,20 @@
       </ng-container>
     </mat-nav-list>
 
-    <!-- 4. Cerrar Sesión fijo al fondo -->
+    <!-- 4. Modo oscuro y Cerrar Sesión fijo al fondo -->
     <div class="sidebar-footer">
+      <button
+        mat-stroked-button
+        type="button"
+        class="btn-theme"
+        [class.btn-theme-mini]="colapsado"
+        (click)="alternarModoOscuro()"
+        [title]="modoOscuro ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'"
+      >
+        <mat-icon>{{ modoOscuro ? 'light_mode' : 'dark_mode' }}</mat-icon>
+        <span *ngIf="!colapsado">{{ modoOscuro ? 'Modo Claro' : 'Modo Oscuro' }}</span>
+      </button>
+
       <button
         mat-flat-button
         class="btn-logout"

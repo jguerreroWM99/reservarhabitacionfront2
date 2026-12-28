@@ -34,13 +34,31 @@ export class MainLayoutComponent implements OnInit {
 
   usuario: LoginResponse | null = null;
   colapsado = false;
+  modoOscuro = false;
 
   ngOnInit(): void {
     this.usuario = this.authService.obtenerUsuarioActual();
+
+    const temaGuardado = localStorage.getItem('tema');
+    if (temaGuardado === 'oscuro') {
+      this.modoOscuro = true;
+      document.body.classList.add('dark-theme');
+    }
   }
 
   toggleSidebar(): void {
     this.colapsado = !this.colapsado;
+  }
+
+  alternarModoOscuro(): void {
+    this.modoOscuro = !this.modoOscuro;
+    if (this.modoOscuro) {
+      document.body.classList.add('dark-theme');
+      localStorage.setItem('tema', 'oscuro');
+    } else {
+      document.body.classList.remove('dark-theme');
+      localStorage.setItem('tema', 'claro');
+    }
   }
 
   get esAdmin(): boolean {

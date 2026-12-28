@@ -45,3 +45,54 @@ html, body {
   box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2) !important;
   border-radius: 12px !important;
 }
+/* Variables por defecto (Modo Claro) */
+:root {
+  --bg-page: #f1f5f9;
+  --bg-card: #ffffff;
+  --text-main: #0f172a;
+  --text-muted: #64748b;
+  --border-color: #e2e8f0;
+}
+
+/* Variables cuando está activo el Modo Oscuro */
+body.dark-theme {
+  --bg-page: #0f172a;
+  --bg-card: #1e293b;
+  --text-main: #f8fafc;
+  --text-muted: #94a3b8;
+  --border-color: #334155;
+  background-color: var(--bg-page);
+  color: var(--text-main);
+}
+
+/* Sobrescribir componentes principales de Angular Material en modo oscuro */
+body.dark-theme .mat-mdc-card,
+body.dark-theme .mat-mdc-table,
+body.dark-theme .mat-mdc-paginator {
+  background-color: var(--bg-card) !important;
+  color: var(--text-main) !important;
+}
+
+body.dark-theme .mat-mdc-header-cell,
+body.dark-theme .mat-mdc-cell,
+body.dark-theme .mat-mdc-paginator-page-size-label,
+body.dark-theme .mat-mdc-paginator-range-label,
+body.dark-theme .mat-mdc-icon-button {
+  color: var(--text-main) !important;
+}
+
+body.dark-theme .mat-mdc-row {
+  border-bottom-color: var(--border-color) !important;
+}
+
+/* Textos generales */
+body.dark-theme h2,
+body.dark-theme h3,
+body.dark-theme h4 {
+  color: var(--text-main) !important;
+}
+
+body.dark-theme p,
+body.dark-theme small {
+  color: var(--text-muted) !important;
+}
