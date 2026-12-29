@@ -9,13 +9,13 @@
 
 .header-bar h2 {
   margin: 0;
-  color: #0f172a;
+  color: var(--text-main, #0f172a); /* Antes: #0f172a */
   font-weight: 700;
 }
 
 .header-bar p {
   margin: 0.25rem 0 0;
-  color: #64748b;
+  color: var(--text-muted, #64748b); /* Antes: #64748b */
 }
 
 .search-field {
@@ -28,7 +28,7 @@
   flex-direction: column;
   padding: 1.5rem !important;
   border-radius: 12px !important;
-  background-color: #ffffff !important;
+  background-color: var(--bg-card, #ffffff) !important; /* Antes: #ffffff */
 }
 
 .table-wrap {
@@ -51,12 +51,12 @@
   border-radius: 6px;
   font-size: 0.75rem;
   font-weight: 600;
-  background-color: #f1f5f9;
-  color: #334155;
+  background-color: var(--hover-bg, #f1f5f9); /* Antes: #f1f5f9 */
+  color: var(--text-main, #334155);           /* Antes: #334155 */
 }
 
 .empty {
   text-align: center;
   padding: 2rem;
-  color: #64748b;
+  color: var(--text-muted, #64748b); /* Antes: #64748b */
 }

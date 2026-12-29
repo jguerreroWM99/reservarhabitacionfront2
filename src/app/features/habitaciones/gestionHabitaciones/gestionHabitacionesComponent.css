@@ -4,13 +4,13 @@
 
 .page-header h2 {
   margin: 0;
-  color: #0f172a;
+  color: var(--text-main, #0f172a);
   font-weight: 700;
 }
 
 .page-header p {
   margin: 0.25rem 0 0;
-  color: #64748b;
+  color: var(--text-muted, #64748b);
 }
 
 .admin-grid {
@@ -23,14 +23,14 @@
 .card {
   padding: 1.5rem !important;
   border-radius: 12px !important;
-  background-color: #ffffff !important;
+  background-color: var(--bg-card, #ffffff) !important;
 }
 
 .card h3 {
   margin: 0 0 1.25rem;
-  color: #1e293b;
+  color: var(--text-main, #1e293b);
   font-size: 1.1rem;
-  border-bottom: 1px solid #e2e8f0;
+  border-bottom: 1px solid var(--border-color, #e2e8f0);
   padding-bottom: 0.5rem;
 }
 

@@ -3,7 +3,7 @@
   align-items: center;
   gap: 0.5rem;
   font-weight: 700;
-  color: #0f172a;
+  color: var(--text-main, #0f172a);
 }
 
 .tipo-form {
@@ -25,8 +25,9 @@
 .tabla-container {
   max-height: 300px;
   overflow-y: auto;
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--border-color, #e2e8f0);
   border-radius: 8px;
+  background-color: var(--bg-card, #ffffff);
 }
 
 .full-width {
@@ -35,23 +36,20 @@
 
 .col-acciones {
   text-align: right;
-  width: 110px;
-}
-
-.empty {
-  text-align: center;
-  padding: 1.5rem;
-  color: #64748b;
-}
-.col-acciones {
-  text-align: right;
   width: 140px;
   white-space: nowrap;
 }
+
 .acciones-group {
   display: inline-flex;
   align-items: center;
   justify-content: flex-end;
   gap: 0.25rem;
   flex-wrap: nowrap;
+}
+
+.empty {
+  text-align: center;
+  padding: 1.5rem;
+  color: var(--text-muted, #64748b);
 }

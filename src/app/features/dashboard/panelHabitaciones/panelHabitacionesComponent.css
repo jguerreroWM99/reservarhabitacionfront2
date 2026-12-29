@@ -9,13 +9,13 @@
 
 .dashboard-header h2 {
   margin: 0;
-  color: #0f172a;
+  color: var(--text-main, #0f172a);
   font-weight: 700;
 }
 
 .dashboard-header p {
   margin: 0.25rem 0 0;
-  color: #64748b;
+  color: var(--text-muted, #64748b);
 }
 
 .split-workspace {
@@ -29,7 +29,7 @@
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  min-height: 740px; /* Ajusta este número si aún sube o baja unos píxeles */
+  min-height: 740px;
 }
 
 .rooms-grid {
@@ -51,18 +51,18 @@
   border-radius: 12px !important;
   cursor: pointer;
   transition: transform 0.15s ease, box-shadow 0.15s ease;
-  border-top: 5px solid #cbd5e1;
-  background-color: #ffffff !important;
+  border-top: 5px solid var(--border-color, #cbd5e1);
+  background-color: var(--bg-card, #ffffff) !important;
 }
 
 .room-card:hover {
   transform: translateY(-2px);
-  box-shadow: 0 8px 18px rgba(15, 23, 42, 0.08) !important;
+  box-shadow: 0 8px 18px rgba(15, 23, 42, 0.18) !important;
 }
 
 .room-card.selected {
   outline: 2px solid #1976d2;
-  background-color: #f8fafc !important;
+  background-color: var(--hover-bg, #f8fafc) !important;
 }
 
 .room-card.disponible {
@@ -90,14 +90,14 @@
   gap: 0.35rem;
   font-weight: 700;
   font-size: 1.05rem;
-  color: #0f172a;
+  color: var(--text-main, #0f172a);
 }
 
 .room-icon {
   font-size: 18px;
   width: 18px;
   height: 18px;
-  color: #475569;
+  color: var(--text-muted, #475569);
 }
 
 .room-badge {
@@ -105,8 +105,8 @@
   font-weight: 700;
   padding: 0.2rem 0.55rem;
   border-radius: 999px;
-  background-color: #f1f5f9;
-  color: #334155;
+  background-color: var(--hover-bg, #f1f5f9);
+  color: var(--text-main, #334155);
 }
 
 .room-card.disponible .room-badge {
@@ -126,7 +126,7 @@
 
 .room-type {
   font-size: 0.85rem;
-  color: #64748b;
+  color: var(--text-muted, #64748b);
   margin-bottom: 0.75rem;
 }
 
@@ -134,14 +134,14 @@
   display: flex;
   justify-content: space-between;
   font-size: 0.82rem;
-  color: #475569;
+  color: var(--text-muted, #475569);
   padding-top: 0.65rem;
 }
 
 .detail-panel {
   padding: 1.5rem !important;
   border-radius: 12px !important;
-  background-color: #ffffff !important;
+  background-color: var(--bg-card, #ffffff) !important;
   position: sticky;
   top: 1rem;
 }
@@ -150,7 +150,7 @@
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
-  border-bottom: 1px solid #e2e8f0;
+  border-bottom: 1px solid var(--border-color, #e2e8f0);
   padding-bottom: 1rem;
   margin-bottom: 1rem;
 }
@@ -158,19 +158,19 @@
 .detail-label {
   font-size: 0.75rem;
   text-transform: uppercase;
-  color: #64748b;
+  color: var(--text-muted, #64748b);
   letter-spacing: 0.5px;
 }
 
 .detail-header h3 {
   margin: 0.2rem 0;
   font-size: 1.35rem;
-  color: #0f172a;
+  color: var(--text-main, #0f172a);
 }
 
 .detail-type {
   font-size: 0.9rem;
-  color: #475569;
+  color: var(--text-muted, #475569);
 }
 
 .status-pill {
@@ -196,7 +196,7 @@
 }
 
 .info-box {
-  background-color: #f8fafc;
+  background-color: var(--bg-page, #f8fafc);
   border-radius: 10px;
   padding: 1rem;
   margin-bottom: 1rem;
@@ -208,7 +208,7 @@
   gap: 0.4rem;
   margin: 0 0 0.75rem;
   font-size: 0.95rem;
-  color: #1e293b;
+  color: var(--text-main, #1e293b);
 }
 
 .info-box h4 mat-icon {
@@ -223,8 +223,8 @@
   justify-content: space-between;
   font-size: 0.88rem;
   padding: 0.35rem 0;
-  border-bottom: 1px dashed #e2e8f0;
-  color: #475569;
+  border-bottom: 1px dashed var(--border-color, #e2e8f0);
+  color: var(--text-muted, #475569);
 }
 
 .info-row:last-child {
@@ -237,7 +237,7 @@
 
 .action-box p {
   font-size: 0.9rem;
-  color: #475569;
+  color: var(--text-muted, #475569);
   margin-bottom: 1rem;
 }
 
@@ -264,14 +264,14 @@
 .no-selection {
   text-align: center;
   padding: 2.5rem 1rem;
-  color: #64748b;
+  color: var(--text-muted, #64748b);
 }
 
 .empty-icon {
   font-size: 42px;
   width: 42px;
   height: 42px;
-  color: #94a3b8;
+  color: var(--text-muted, #94a3b8);
   margin-bottom: 0.5rem;
 }
 
@@ -279,7 +279,7 @@
   grid-column: 1 / -1;
   text-align: center;
   padding: 2rem !important;
-  color: #64748b;
+  color: var(--text-muted, #64748b);
 }
 
 @media (max-width: 960px) {

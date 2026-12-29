@@ -9,13 +9,13 @@
 
 .list-header h2 {
   margin: 0;
-  color: #0f172a;
+  color: var(--text-main, #0f172a);
   font-weight: 700;
 }
 
 .list-header p {
   margin: 0.25rem 0 0;
-  color: #64748b;
+  color: var(--text-muted, #64748b);
 }
 
 .table-card {
@@ -23,7 +23,7 @@
   flex-direction: column;
   padding: 1.5rem !important;
   border-radius: 12px !important;
-  background-color: #ffffff !important;
+  background-color: var(--bg-card, #ffffff) !important;
 }
 
 .toolbar {
@@ -59,7 +59,7 @@
 }
 
 .guest-cell small {
-  color: #64748b;
+  color: var(--text-muted, #64748b);
   font-size: 0.8rem;
 }
 
@@ -87,12 +87,12 @@
 }
 
 .text-muted {
-  color: #94a3b8;
+  color: var(--text-muted, #94a3b8);
   font-size: 0.85rem;
 }
 
 .empty-row {
   text-align: center;
   padding: 2rem;
-  color: #64748b;
+  color: var(--text-muted, #64748b);
 }
