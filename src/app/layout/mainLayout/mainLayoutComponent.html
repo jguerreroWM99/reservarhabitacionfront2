@@ -6,12 +6,8 @@
     mode="side"
     [opened]="true"
   >
-    <!-- 1. Cabecera con el botón de las 3 líneas adentro -->
+    <!-- 1. Cabecera con el botón de las 3 líneas a la izquierda -->
     <div class="sidebar-header">
-      <div class="brand-group" *ngIf="!colapsado">
-        <mat-icon class="brand-icon">apartment</mat-icon>
-        <h4>Hotel Reserva</h4>
-      </div>
       <button
         mat-icon-button
         type="button"
@@ -21,6 +17,10 @@
       >
         <mat-icon>menu</mat-icon>
       </button>
+      <div class="brand-group" *ngIf="!colapsado">
+        <h4>Hotel Reserva</h4>
+        <mat-icon class="brand-icon">apartment</mat-icon>
+      </div>
     </div>
 
     <mat-divider class="dark-divider"></mat-divider>

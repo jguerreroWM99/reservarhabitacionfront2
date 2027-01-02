@@ -177,3 +177,6 @@ body.dark-theme .swal2-validation-message {
 .swal2-title {
   line-height: 1.35 !important;
 }
+body.dark-theme .swal2-close {
+  color: var(--text-main) !important;
+}

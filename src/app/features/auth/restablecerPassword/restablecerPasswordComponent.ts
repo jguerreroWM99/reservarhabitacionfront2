@@ -48,6 +48,28 @@ export class RestablecerPasswordComponent {
     nuevaPassword: ['', [Validators.required, Validators.minLength(6)]]
   });
 
+    get requisitos(): { texto: string; cumple: boolean }[] {
+    const clave: string = this.resetForm.get('nuevaPassword')?.value ?? '';
+    return [
+      { texto: '8 caracteres o más', cumple: clave.length >= 8 },
+      { texto: 'Mayúsculas y minúsculas', cumple: /\p{Lu}/u.test(clave) && /\p{Ll}/u.test(clave) },
+      { texto: 'Un número', cumple: /\d/.test(clave) },
+      { texto: 'Un símbolo (! @ # $)', cumple: /[^\p{L}\d\s]/u.test(clave) }
+    ];
+  }
+
+  // De 0 (vacía) a 4 (fuerte)
+  get nivelPassword(): number {
+    const clave: string = this.resetForm.get('nuevaPassword')?.value ?? '';
+    if (!clave) return 0;
+    if (clave.length < 8) return 1; // Una clave corta siempre es débil
+    return this.requisitos.filter(r => r.cumple).length;
+  }
+
+  get textoNivel(): string {
+    return ['', 'Débil', 'Regular', 'Buena', 'Fuerte'][this.nivelPassword];
+  }
+
   restablecer(): void {
     if (this.resetForm.invalid) {
       this.resetForm.markAllAsTouched();

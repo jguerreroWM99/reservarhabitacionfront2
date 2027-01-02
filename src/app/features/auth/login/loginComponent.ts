@@ -56,6 +56,7 @@ export class LoginComponent {
           icon: 'success',
           title: `¡Bienvenido, ${res.nombres}!`,
           showConfirmButton: false,
+          showCloseButton: true,
           timer: 5000,
           timerProgressBar: true
         });

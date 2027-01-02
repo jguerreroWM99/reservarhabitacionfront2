@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { OnDestroy, Component, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { MatSidenavModule } from '@angular/material/sidenav';
@@ -30,7 +30,7 @@ import { CampanaNotificacionesComponent } from '../campanaNotificaciones/campana
   templateUrl: './mainLayoutComponent.html',
   styleUrl: './mainLayoutComponent.css'
 })
-export class MainLayoutComponent implements OnInit {
+export class MainLayoutComponent implements OnInit, OnDestroy  {
   private authService = inject(AuthService);
   private router = inject(Router);
 
@@ -46,6 +46,10 @@ export class MainLayoutComponent implements OnInit {
       this.modoOscuro = true;
       document.body.classList.add('dark-theme');
     }
+  }
+  ngOnDestroy(): void {
+    document.body.classList.remove('dark-theme');
+    localStorage.removeItem('tema');
   }
 
   toggleSidebar(): void {
