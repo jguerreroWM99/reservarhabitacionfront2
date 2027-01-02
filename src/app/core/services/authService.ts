@@ -2,7 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, tap } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { LoginRequest, LoginResponse, RestablecerPasswordRequest } from '../../models/authModel';
+import { LoginRequest, LoginResponse, Rol, RestablecerPasswordRequest } from '../../models/authModel';
 
 @Injectable({
   providedIn: 'root'
@@ -26,11 +26,36 @@ export class AuthService {
 
   obtenerUsuarioActual(): LoginResponse | null {
     const data = sessionStorage.getItem(this.STORAGE_KEY);
-    return data ? JSON.parse(data) : null;
+    if (!data) return null;
+
+    // Una sesión guardada sin token (versión anterior) no sirve para la API actual
+    const usuario: LoginResponse = JSON.parse(data);
+    return usuario.token ? usuario : null;
   }
 
-  obtenerRol(): string {
-    return this.obtenerUsuarioActual()?.rol || '';
+  obtenerToken(): string | null {
+    return this.obtenerUsuarioActual()?.token ?? null;
+  }
+
+  obtenerRol(): Rol | null {
+    return this.obtenerUsuarioActual()?.rol ?? null;
+  }
+
+  tieneRol(...roles: Rol[]): boolean {
+    const rol = this.obtenerRol();
+    return rol !== null && roles.includes(rol);
+  }
+
+  rutaInicio(): string {
+    switch (this.obtenerRol()) {
+      case 'ADMIN':
+      case 'RECEPCIONISTA':
+        return '/panel-habitaciones';
+      case 'LIMPIEZA':
+        return '/limpieza';
+      default:
+        return '/login';
+    }
   }
 
   estaAutenticado(): boolean {

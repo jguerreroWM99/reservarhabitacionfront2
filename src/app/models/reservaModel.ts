@@ -1,10 +1,9 @@
 import { ClienteRequest, ClienteResponse } from './clienteModel';
 
 export interface ReservaRequest {
-  usuarioRegistroId: number;
   habitacionId: number;
   clienteTitular: ClienteRequest;
-  acompanante?: ClienteRequest | null;
+  acompanantes: ClienteRequest[];
   modalidad: string; // 'POR_HORAS' | 'POR_NOCHE'
   cantidadTiempo: number;
   metodoPago: string; // 'EFECTIVO' | 'YAPE' | 'PLIN' | 'TARJETA'
@@ -16,7 +15,7 @@ export interface ReservaResponse {
   tipoHabitacion: string;
   nombreRecepcionista: string;
   clienteTitular: ClienteResponse;
-  acompanante?: ClienteResponse | null;
+  acompanantes: ClienteResponse[];
   modalidad: string;
   cantidadTiempo: number;
   fechaHoraEntrada: string;
@@ -26,5 +25,5 @@ export interface ReservaResponse {
   montoExtra: number;
   totalPagar: number;
   metodoPago: string;
-  estado: string; // 'EN_CURSO' | 'FINALIZADA'
+  estado: string; // 'EN_CURSO' | 'FINALIZADA' | 'CANCELADA'
 }

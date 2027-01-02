@@ -37,6 +37,7 @@
           <div class="guest-cell">
             <span>{{ r.clienteTitular.nombres }} {{ r.clienteTitular.apellidos }}</span>
             <small>{{ r.clienteTitular.tipoDocumento }} {{ r.clienteTitular.numeroDocumento }}</small>
+                      <small *ngFor="let a of r.acompanantes">  + {{ a.nombres }} {{ a.apellidos }} ({{ a.tipoDocumento }} {{ a.numeroDocumento }})  </small>
           </div>
         </td>
       </ng-container>

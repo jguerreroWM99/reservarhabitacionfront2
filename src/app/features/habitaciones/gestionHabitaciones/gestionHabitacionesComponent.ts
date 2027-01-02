@@ -47,6 +47,18 @@ export class GestionHabitacionesComponent implements OnInit {
   habitaciones: HabitacionResponse[] = [];
   tiposHabitacion: TipoHabitacionModel[] = [];
   editandoId: number | null = null;
+    estadoOriginal: string | null = null;
+
+  get estadosPermitidos(): string[] {
+    switch (this.estadoOriginal) {
+      case 'OCUPADA':
+        return ['OCUPADA'];
+      case 'MANTENIMIENTO':
+        return ['MANTENIMIENTO', 'LIMPIEZA'];
+      default:
+        return ['DISPONIBLE', 'LIMPIEZA', 'MANTENIMIENTO'];
+    }
+  }
   displayedColumns: string[] = ['numero', 'tipo', 'bloque', 'horaExtra', 'noche', 'estado', 'acciones'];
 
   // Paginación (10 por página)
@@ -132,7 +144,8 @@ export class GestionHabitacionesComponent implements OnInit {
       precioBloqueHoras: Number(raw.precioBloqueHoras),
       horasBase: Number(raw.horasBase),
       precioHoraAdicional: Number(raw.precioHoraAdicional),
-      precioNoche: Number(raw.precioNoche)
+            precioNoche: Number(raw.precioNoche),
+      estado: this.editandoId && raw.estado === this.estadoOriginal ? undefined : raw.estado
     };
 
     if (this.editandoId) {
@@ -158,6 +171,7 @@ export class GestionHabitacionesComponent implements OnInit {
 
   editar(hab: HabitacionResponse): void {
     this.editandoId = hab.id;
+    this.estadoOriginal = hab.estado;
     this.habForm.patchValue({
       numero: hab.numero,
       tipo: hab.tipo,
@@ -171,6 +185,7 @@ export class GestionHabitacionesComponent implements OnInit {
 
   cancelarEdicion(): void {
     this.editandoId = null;
+    this.estadoOriginal = null;
     const valoresIniciales = {
       numero: '',
       tipo: this.tiposHabitacion.length > 0 ? this.tiposHabitacion[0].nombre : '',

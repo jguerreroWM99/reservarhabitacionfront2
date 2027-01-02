@@ -97,7 +97,10 @@
   background-color: #fef3c7;
   color: #92400e;
 }
-
+.badge.mantenimiento {
+  background-color: #e2e8f0;
+  color: #334155;
+}
 @media (max-width: 960px) {
   .admin-grid {
     grid-template-columns: 1fr;

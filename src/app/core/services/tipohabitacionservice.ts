@@ -14,7 +14,7 @@ export class TipoHabitacionService {
   }
 
   crear(nombre: string): Observable<TipoHabitacionModel> {
-    return this.http.post<TipoHabitacionModel>(this.apiUrl, { nombre });
+       return this.http.post<TipoHabitacionModel>(this.apiUrl, { nombre, activo: true });
   }
 
   actualizar(id: number, nombre: string, activo = true): Observable<TipoHabitacionModel> {

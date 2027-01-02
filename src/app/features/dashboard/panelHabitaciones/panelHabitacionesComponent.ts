@@ -10,7 +10,7 @@ import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 import Swal from 'sweetalert2';
 import { HabitacionService } from '../../../core/services/habitacionService';
 import { ReservaService } from '../../../core/services/reservaService';
-import { HabitacionResponse } from '../../../models/habitacionModel';
+import { ConteoEstados, HabitacionResponse } from '../../../models/habitacionModel';
 import { ReservaResponse } from '../../../models/reservaModel';
 
 @Component({
@@ -45,12 +45,12 @@ export class PanelHabitacionesComponent implements OnInit {
   pageSize = 12;
   totalElements = 0;
 
-  // Contadores por estado
-  conteoEstados = {
+    conteoEstados: ConteoEstados = {
     todas: 0,
     disponibles: 0,
     ocupadas: 0,
-    limpieza: 0
+    limpieza: 0,
+    mantenimiento: 0
   };
 
   ngOnInit(): void {
@@ -114,43 +114,51 @@ export class PanelHabitacionesComponent implements OnInit {
     this.router.navigate(['/reservas/nueva'], { queryParams: { habitacionId } });
   }
 
-  marcarDisponible(habitacion: HabitacionResponse): void {
+   cambiarEstado(
+    habitacion: HabitacionResponse,
+    estado: 'DISPONIBLE' | 'LIMPIEZA' | 'MANTENIMIENTO'
+  ): void {
     Swal.fire({
-      title: `¿Habilitar Habitación ${habitacion.numero}?`,
-      text: 'Pasará de estado LIMPIEZA a DISPONIBLE.',
+      title: `Habitación ${habitacion.numero}`,
+      text: `¿Cambiar de ${habitacion.estado} a ${estado}?`,
       icon: 'question',
       showCancelButton: true,
       confirmButtonColor: '#16a34a',
       cancelButtonColor: '#64748b',
-      confirmButtonText: 'Sí, habilitar',
+      confirmButtonText: 'Sí, cambiar',
       cancelButtonText: 'Cancelar'
     }).then((result) => {
-      if (result.isConfirmed) {
-        this.habitacionService.cambiarEstado(habitacion.id, 'DISPONIBLE').subscribe({
-          next: () => {
-            Swal.fire({
-              icon: 'success',
-              title: 'Habitación lista',
-              timer: 1300,
-              showConfirmButton: false
-            });
-            this.cargarDatos();
-          },
-          error: (err) => {
-            Swal.fire('Error', err.error?.mensaje || 'No se pudo actualizar', 'error');
-          }
-        });
-      }
+      if (!result.isConfirmed) return;
+
+      this.habitacionService.cambiarEstado(habitacion.id, estado).subscribe({
+        next: () => {
+          Swal.fire({
+            icon: 'success',
+            title: 'Estado actualizado',
+            timer: 1300,
+            showConfirmButton: false
+          });
+          // El filtro activo puede ocultar la habitación: se actualiza también el detalle
+          this.seleccionarHabitacion({ ...habitacion, estado });
+          this.cargarDatos();
+        },
+        error: (err) => {
+          Swal.fire('Error', err.error?.mensaje || 'No se pudo actualizar', 'error');
+        }
+      });
     });
   }
 
-  finalizarEstadia(reserva: ReservaResponse): void {
+    finalizarEstadia(reserva: ReservaResponse): void {
     Swal.fire({
       title: `Check-out Hab. ${reserva.numeroHabitacion}`,
-      text: 'Se calcularán horas extra si excedió la tolerancia y la habitación pasará a LIMPIEZA.',
+      text: 'El recargo por tiempo excedido se suma automáticamente. La habitación pasará a LIMPIEZA.',
       input: 'number',
-      inputLabel: 'Monto extra manual por consumos/daños (opcional, S/)',
+      inputLabel: 'Monto extra, por ejemplo por daños (opcional, S/)',
       inputPlaceholder: '0.00',
+      inputAttributes: { min: '0', step: '0.01' },
+      inputValidator: (valor) =>
+        valor && Number(valor) < 0 ? 'El monto no puede ser negativo' : null,
       icon: 'warning',
       showCancelButton: true,
       confirmButtonColor: '#dc2626',
@@ -158,22 +166,29 @@ export class PanelHabitacionesComponent implements OnInit {
       confirmButtonText: 'Finalizar y Cobrar',
       cancelButtonText: 'Cancelar'
     }).then((result) => {
-      if (result.isConfirmed) {
-        const extra = result.value ? Number(result.value) : 0;
-        this.reservaService.finalizarEstadia(reserva.id, extra).subscribe({
-          next: (resFinal) => {
-            Swal.fire({
-              icon: 'success',
-              title: 'Estadía finalizada',
-              html: `Total final pagado: <strong>S/ ${resFinal.totalPagar.toFixed(2)}</strong><br>Habitación enviada a limpieza.`
-            });
-            this.cargarDatos();
-          },
-          error: (err) => {
-            Swal.fire('Error', err.error?.mensaje || 'No se pudo finalizar', 'error');
+      if (!result.isConfirmed) return;
+
+      const extra = result.value ? Number(result.value) : undefined;
+      this.reservaService.finalizarEstadia(reserva.id, extra).subscribe({
+        next: (res) => {
+          Swal.fire({
+            icon: 'success',
+            title: 'Estadía finalizada',
+            html: `Monto base: S/ ${res.montoBase.toFixed(2)}<br>
+                   Extra: S/ ${res.montoExtra.toFixed(2)}<br>
+                   Total: <strong>S/ ${res.totalPagar.toFixed(2)}</strong>`
+          });
+                    if (this.habitacionSeleccionada) {
+            this.habitacionSeleccionada = { ...this.habitacionSeleccionada, estado: 'LIMPIEZA' };
           }
-        });
-      }
+          this.cargarDatos();
+        },
+        error: (err) => {
+          Swal.fire('Error', err.error?.mensaje || 'No se pudo finalizar', 'error');
+        }
+      });
     });
   }
+
+
 }

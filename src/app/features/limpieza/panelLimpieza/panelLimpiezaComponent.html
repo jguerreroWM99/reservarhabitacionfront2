@@ -1,0 +1,53 @@
+<div class="page-header">
+  <div>
+    <h2>Limpieza</h2>
+    <p>Habitaciones pendientes: {{ pendientes.length }}</p>
+  </div>
+  <button mat-icon-button type="button" (click)="cargarPendientes()" aria-label="Actualizar lista">
+    <mat-icon>refresh</mat-icon>
+  </button>
+</div>
+
+<div class="pendientes-grid">
+  <mat-card *ngFor="let p of pendientes" class="pendiente-card" [class.mia]="esMia(p)">
+    <h3>Hab. {{ p.numeroHabitacion }}</h3>
+    <span class="tipo">{{ p.tipoHabitacion }}</span>
+
+    <p class="asignado">
+      <mat-icon>person</mat-icon>
+      {{ esMia(p) ? 'La tomaste tú' : (p.asignadoA || 'Sin asignar') }}
+    </p>
+    <p *ngIf="p.fechaInicio" class="inicio">
+      Desde {{ p.fechaInicio | date:'dd/MM HH:mm' }}
+    </p>
+
+    <button
+      *ngIf="puedeTomar(p)"
+      mat-flat-button
+      type="button"
+      class="btn-limpieza btn-tomar"
+      [disabled]="procesando"
+      (click)="tomar(p)"
+    >
+      <mat-icon>cleaning_services</mat-icon>
+      Tomar
+    </button>
+
+    <button
+      *ngIf="puedeTerminar(p)"
+      mat-flat-button
+      type="button"
+      class="btn-limpieza btn-terminar"
+      [disabled]="procesando"
+      (click)="terminar(p)"
+    >
+      <mat-icon>check_circle</mat-icon>
+      Terminar
+    </button>
+  </mat-card>
+</div>
+
+<p *ngIf="cargando" class="vacio">Cargando...</p>
+<p *ngIf="!cargando && pendientes.length === 0" class="vacio">
+  No hay habitaciones por limpiar.
+</p>

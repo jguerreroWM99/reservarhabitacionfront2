@@ -89,32 +89,41 @@ export class ListaReservasComponent implements OnInit {
     this.pageSize = event.pageSize;
     this.cargarReservas();
   }
-
-  finalizar(reserva: ReservaResponse): void {
+finalizar(reserva: ReservaResponse): void {
     Swal.fire({
-      title: `Finalizar Hab. ${reserva.numeroHabitacion}`,
+      title: `Check-out Hab. ${reserva.numeroHabitacion}`,
+      text: 'El recargo por tiempo excedido se suma automáticamente. La habitación pasará a LIMPIEZA.',
       input: 'number',
-      inputLabel: 'Monto extra manual (opcional, S/)',
+      inputLabel: 'Monto extra, por ejemplo por daños (opcional, S/)',
       inputPlaceholder: '0.00',
-      icon: 'question',
+      inputAttributes: { min: '0', step: '0.01' },
+      inputValidator: (valor) =>
+        valor && Number(valor) < 0 ? 'El monto no puede ser negativo' : null,
+      icon: 'warning',
       showCancelButton: true,
       confirmButtonColor: '#dc2626',
       cancelButtonColor: '#64748b',
       confirmButtonText: 'Finalizar y Cobrar',
       cancelButtonText: 'Cancelar'
     }).then((result) => {
-      if (result.isConfirmed) {
-        const extra = result.value ? Number(result.value) : 0;
-        this.reservaService.finalizarEstadia(reserva.id, extra).subscribe({
-          next: (res) => {
-            Swal.fire('Check-out listo', `Total final: S/ ${res.totalPagar.toFixed(2)}`, 'success');
-            this.cargarReservas();
-          },
-          error: (err) => {
-            Swal.fire('Error', err.error?.mensaje || 'No se pudo finalizar', 'error');
-          }
-        });
-      }
+      if (!result.isConfirmed) return;
+
+      const extra = result.value ? Number(result.value) : undefined;
+      this.reservaService.finalizarEstadia(reserva.id, extra).subscribe({
+        next: (res) => {
+          Swal.fire({
+            icon: 'success',
+            title: 'Estadía finalizada',
+            html: `Monto base: S/ ${res.montoBase.toFixed(2)}<br>
+                   Extra: S/ ${res.montoExtra.toFixed(2)}<br>
+                   Total: <strong>S/ ${res.totalPagar.toFixed(2)}</strong>`
+          });
+          this.cargarReservas();
+        },
+        error: (err) => {
+          Swal.fire('Error', err.error?.mensaje || 'No se pudo finalizar', 'error');
+        }
+      });
     });
   }
 }

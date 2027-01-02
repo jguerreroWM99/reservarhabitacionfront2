@@ -2,21 +2,21 @@ import { CanActivateFn, Router } from '@angular/router';
 import { inject } from '@angular/core';
 import Swal from 'sweetalert2';
 import { AuthService } from '../services/authService';
+import { Rol } from '../../models/authModel';
 
-export const roleGuard: CanActivateFn = () => {
+export const roleGuard = (...rolesPermitidos: Rol[]): CanActivateFn => () => {
   const authService = inject(AuthService);
   const router = inject(Router);
 
-  if (authService.esAdmin()) {
+  if (authService.tieneRol(...rolesPermitidos)) {
     return true;
   }
 
   Swal.fire({
     icon: 'error',
     title: 'Acceso restringido',
-    text: 'Esta sección es exclusiva para administradores.'
+    text: 'No tienes permiso para entrar a esta sección.'
   });
 
-  router.navigate(['/panel-habitaciones']);
-  return false;
+  return router.createUrlTree([authService.rutaInicio()]);
 };

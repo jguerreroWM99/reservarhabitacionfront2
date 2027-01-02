@@ -33,7 +33,7 @@ export class MainLayoutComponent implements OnInit {
   private router = inject(Router);
 
   usuario: LoginResponse | null = null;
-  colapsado = false;
+  colapsado = window.innerWidth <= 768;
   modoOscuro = false;
 
   ngOnInit(): void {
@@ -59,6 +59,10 @@ export class MainLayoutComponent implements OnInit {
       document.body.classList.remove('dark-theme');
       localStorage.setItem('tema', 'claro');
     }
+  }
+
+  get esRecepcion(): boolean {
+    return this.authService.tieneRol('ADMIN', 'RECEPCIONISTA');
   }
 
   get esAdmin(): boolean {

@@ -68,9 +68,7 @@
       <mat-form-field appearance="outline" class="full-width" *ngIf="editandoId">
         <mat-label>Estado</mat-label>
         <mat-select formControlName="estado">
-          <mat-option value="DISPONIBLE">DISPONIBLE</mat-option>
-          <mat-option value="LIMPIEZA">LIMPIEZA</mat-option>
-          <mat-option value="OCUPADA">OCUPADA</mat-option>
+        <mat-option *ngFor="let e of estadosPermitidos" [value]="e">{{ e }}</mat-option>
         </mat-select>
       </mat-form-field>
 

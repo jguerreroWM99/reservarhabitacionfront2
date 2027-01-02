@@ -45,13 +45,7 @@
   margin-bottom: 0.25rem;
 }
 
-.toggle-acompanante {
-  margin: 0.75rem 0;
-}
 
-.mt-1 {
-  margin-top: 0.75rem;
-}
 
 .total-box {
   display: flex;
@@ -81,6 +75,26 @@
   font-weight: 600;
   background-color: #1976d2 !important;
   color: #ffffff !important;
+}
+
+.huesped {
+  margin-bottom: 1.25rem;
+}
+
+.huesped-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+.huesped-header h3 {
+  flex: 1;
+}
+
+.error-repetido {
+  margin: 0 0 0.5rem;
+  color: #dc2626;
+  font-size: 0.8rem;
 }
 
 @media (max-width: 900px) {

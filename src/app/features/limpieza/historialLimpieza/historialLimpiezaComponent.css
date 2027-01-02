@@ -1,0 +1,23 @@
+.titulo {
+  margin-bottom: 1.25rem;
+}
+
+.table-card {
+  padding: 1.5rem !important;
+  border-radius: 12px !important;
+  background-color: var(--bg-card, #ffffff) !important;
+}
+
+.table-wrap {
+  overflow-x: auto;
+}
+
+.full-width {
+  width: 100%;
+}
+
+.vacio {
+  text-align: center;
+  padding: 2rem;
+  color: var(--text-muted, #64748b);
+}

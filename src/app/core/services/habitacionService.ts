@@ -2,7 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { HabitacionRequest, HabitacionResponse } from '../../models/habitacionModel';
+import { ConteoEstados, HabitacionRequest, HabitacionResponse } from '../../models/habitacionModel';
 import { PageResponse } from '../../models/pagemodel';
 
 @Injectable({
@@ -44,9 +44,7 @@ export class HabitacionService {
     const params = new HttpParams().set('estado', estado);
     return this.http.patch<HabitacionResponse>(`${this.apiUrl}/${id}/estado`, {}, { params });
   }
-  obtenerConteoEstados(): Observable<{ todas: number; disponibles: number; ocupadas: number; limpieza: number }> {
-  return this.http.get<{ todas: number; disponibles: number; ocupadas: number; limpieza: number }>(
-    `${this.apiUrl}/conteo-estados`
-  );
-}
+   obtenerConteoEstados(): Observable<ConteoEstados> {
+    return this.http.get<ConteoEstados>(`${this.apiUrl}/conteo-estados`);
+  }
 }

@@ -9,6 +9,7 @@
     <mat-button-toggle value="DISPONIBLE">Disponibles ({{ conteoEstados.disponibles }})</mat-button-toggle>
     <mat-button-toggle value="OCUPADA">Ocupadas ({{ conteoEstados.ocupadas }})</mat-button-toggle>
     <mat-button-toggle value="LIMPIEZA">Limpieza ({{ conteoEstados.limpieza }})</mat-button-toggle>
+    <mat-button-toggle value="MANTENIMIENTO">Mantenimiento ({{ conteoEstados.mantenimiento }})</mat-button-toggle>
   </mat-button-toggle-group>
 </div>
 
@@ -95,6 +96,10 @@
           <mat-icon>login</mat-icon>
           Registrar Nuevo Ingreso
         </button>
+        <button mat-flat-button class="btn-action btn-gray" (click)="cambiarEstado(habitacionSeleccionada, 'MANTENIMIENTO')">
+          <mat-icon>build</mat-icon>
+          Enviar a Mantenimiento
+        </button>
       </div>
 
       <!-- Caso 2: OCUPADA -->
@@ -108,9 +113,9 @@
           <span>Documento:</span>
           <span>{{ reservaActivaSeleccionada.clienteTitular.tipoDocumento }} {{ reservaActivaSeleccionada.clienteTitular.numeroDocumento }}</span>
         </div>
-        <div class="info-row" *ngIf="reservaActivaSeleccionada.acompanante">
-          <span>Acompañante:</span>
-          <span>{{ reservaActivaSeleccionada.acompanante.nombres }} {{ reservaActivaSeleccionada.acompanante.apellidos }}</span>
+        <div class="info-row" *ngFor="let a of reservaActivaSeleccionada.acompanantes; let i = index">
+          <span>Acompañante {{ i + 1 }}:</span>
+          <span>{{ a.nombres }} {{ a.apellidos }} ({{ a.tipoDocumento }} {{ a.numeroDocumento }})</span>
         </div>
         <div class="info-row">
           <span>Modalidad:</span>
@@ -138,9 +143,22 @@
       <!-- Caso 3: LIMPIEZA -->
       <div *ngIf="habitacionSeleccionada.estado === 'LIMPIEZA'" class="action-box">
         <p>Habitación en proceso de limpieza y desinfección.</p>
-        <button mat-flat-button class="btn-action btn-blue" (click)="marcarDisponible(habitacionSeleccionada)">
+        <button mat-flat-button class="btn-action btn-blue" (click)="cambiarEstado(habitacionSeleccionada, 'DISPONIBLE')">
           <mat-icon>cleaning_services</mat-icon>
           Marcar como Disponible
+        </button>
+        <button mat-flat-button class="btn-action btn-gray" (click)="cambiarEstado(habitacionSeleccionada, 'MANTENIMIENTO')">
+          <mat-icon>build</mat-icon>
+          Enviar a Mantenimiento
+        </button>
+      </div>
+
+      <!-- Caso 4: MANTENIMIENTO -->
+      <div *ngIf="habitacionSeleccionada.estado === 'MANTENIMIENTO'" class="action-box">
+        <p>Habitación en mantenimiento. Debe pasar por limpieza antes de estar disponible.</p>
+        <button mat-flat-button class="btn-action btn-blue" (click)="cambiarEstado(habitacionSeleccionada, 'LIMPIEZA')">
+          <mat-icon>cleaning_services</mat-icon>
+          Enviar a Limpieza
         </button>
       </div>
     </ng-container>

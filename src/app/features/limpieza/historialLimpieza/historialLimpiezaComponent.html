@@ -1,0 +1,52 @@
+<h2 class="titulo">Historial de Limpieza</h2>
+
+<mat-card class="table-card">
+  <div class="table-wrap">
+    <table mat-table [dataSource]="registros" class="full-width">
+      <ng-container matColumnDef="habitacion">
+        <th mat-header-cell *matHeaderCellDef>Hab.</th>
+        <td mat-cell *matCellDef="let l"><strong>{{ l.numeroHabitacion }}</strong></td>
+      </ng-container>
+
+      <ng-container matColumnDef="asignadoA">
+        <th mat-header-cell *matHeaderCellDef>Asignado a</th>
+        <td mat-cell *matCellDef="let l">{{ l.asignadoA || '—' }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="finalizadoPor">
+        <th mat-header-cell *matHeaderCellDef>Finalizado por</th>
+        <td mat-cell *matCellDef="let l">{{ l.finalizadoPor || '—' }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="estado">
+        <th mat-header-cell *matHeaderCellDef>Estado</th>
+        <td mat-cell *matCellDef="let l">{{ l.estado }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="inicio">
+        <th mat-header-cell *matHeaderCellDef>Inicio</th>
+        <td mat-cell *matCellDef="let l">{{ (l.fechaInicio | date:'dd/MM/yyyy HH:mm') || '—' }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="fin">
+        <th mat-header-cell *matHeaderCellDef>Fin</th>
+        <td mat-cell *matCellDef="let l">{{ (l.fechaFin | date:'dd/MM/yyyy HH:mm') || '—' }}</td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+      <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+    </table>
+
+    <p *ngIf="registros.length === 0" class="vacio">No hay registros para mostrar.</p>
+  </div>
+
+  <mat-paginator
+    [length]="totalElements"
+    [pageSize]="pageSize"
+    [pageIndex]="pageIndex"
+    [pageSizeOptions]="[5, 10, 20]"
+    (page)="cambiarPagina($event)"
+    showFirstLastButtons
+    aria-label="Paginación del historial de limpieza">
+  </mat-paginator>
+</mat-card>

@@ -1,132 +1,99 @@
-<div class="page-header">
+  <div class="page-header">
   <h2>Nuevo Ingreso (Check-in)</h2>
   <p>Registra la entrada por horas (al paso) o por noche</p>
 </div>
 
 <form [formGroup]="reservaForm" (ngSubmit)="registrarIngreso()" class="reserva-grid">
   <!-- Columna Izquierda: Datos de huéspedes -->
-  <mat-card class="card-section">
-    <h3>1. Huésped Titular</h3>
-
-    <div formGroupName="clienteTitular" class="form-grid">
-      <mat-form-field appearance="outline">
-        <mat-label>Tipo Doc.</mat-label>
-        <mat-select formControlName="tipoDocumento">
-          <mat-option value="DNI">DNI</mat-option>
-          <mat-option value="CE">Carné Extranjería</mat-option>
-          <mat-option value="PASAPORTE">Pasaporte</mat-option>
-        </mat-select>
-      </mat-form-field>
-
-      <mat-form-field appearance="outline">
-        <mat-label>N° Documento</mat-label>
-        <input
-          matInput
-          formControlName="numeroDocumento"
-          (blur)="buscarCliente('clienteTitular')"
-          placeholder="Ej. 74125896"
-          maxlength="15"
-        />
+  <mat-card class="card-section" formArrayName="huespedes">
+    <div *ngFor="let h of huespedes.controls; let i = index" [formGroupName]="i" class="huesped">
+      <div class="huesped-header">
+        <h3>{{ i === 0 ? '1. Huésped Titular' : 'Acompañante ' + i }}</h3>
         <button
+          *ngIf="i > 0"
           mat-icon-button
-          matSuffix
           type="button"
-          (click)="buscarCliente('clienteTitular')"
-          title="Buscar cliente"
+          (click)="quitarHuesped(i)"
+          title="Quitar huésped"
+          aria-label="Quitar huésped"
         >
-          <mat-icon>search</mat-icon>
+          <mat-icon>delete</mat-icon>
         </button>
-        <mat-error *ngIf="reservaForm.get('clienteTitular.numeroDocumento')?.hasError('required')">
-          Obligatorio
-        </mat-error>
-        <mat-error *ngIf="reservaForm.get('clienteTitular.numeroDocumento')?.hasError('pattern')">
-          Entre 8 y 15 caracteres válidos
-        </mat-error>
-      </mat-form-field>
+      </div>
 
-      <mat-form-field appearance="outline">
-        <mat-label>Nombres</mat-label>
-        <input matInput formControlName="nombres" />
-        <mat-error *ngIf="reservaForm.get('clienteTitular.nombres')?.hasError('required')">
-          Ingresa los nombres
-        </mat-error>
-      </mat-form-field>
+      <div class="form-grid">
+        <mat-form-field appearance="outline">
+          <mat-label>Tipo Doc.</mat-label>
+          <mat-select formControlName="tipoDocumento">
+            <mat-option value="DNI">DNI</mat-option>
+            <mat-option value="CE">Carné Extranjería</mat-option>
+            <mat-option value="PASAPORTE">Pasaporte</mat-option>
+          </mat-select>
+        </mat-form-field>
 
-      <mat-form-field appearance="outline">
-        <mat-label>Apellidos</mat-label>
-        <input matInput formControlName="apellidos" />
-        <mat-error *ngIf="reservaForm.get('clienteTitular.apellidos')?.hasError('required')">
-          Ingresa los apellidos
-        </mat-error>
-      </mat-form-field>
+        <div>
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>N° Documento</mat-label>
+            <input
+              matInput
+              formControlName="numeroDocumento"
+              placeholder="Ej. 74125896"
+              maxlength="15"
+              autocomplete="off"
+            />
+            <mat-icon matSuffix>search</mat-icon>
+            <mat-error *ngIf="h.get('numeroDocumento')?.hasError('required')">
+              Obligatorio
+            </mat-error>
+            <mat-error *ngIf="h.get('numeroDocumento')?.hasError('pattern')">
+              Entre 8 y 15 letras o números
+            </mat-error>
+          </mat-form-field>
+          <p *ngIf="documentoRepetido(i)" class="error-repetido">
+            Este documento ya está en la reserva
+          </p>
+        </div>
 
-      <mat-form-field appearance="outline">
-        <mat-label>Teléfono (Opcional)</mat-label>
-        <input matInput formControlName="telefono" placeholder="Ej. 987654321" />
-        <mat-error *ngIf="reservaForm.get('clienteTitular.telefono')?.hasError('pattern')">
-          Teléfono inválido (7 a 15 dígitos)
-        </mat-error>
-      </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Nombres</mat-label>
+          <input matInput formControlName="nombres" />
+          <mat-error *ngIf="h.get('nombres')?.hasError('required')">
+            Ingresa los nombres
+          </mat-error>
+        </mat-form-field>
 
-      <mat-form-field appearance="outline">
-        <mat-label>Correo (Opcional)</mat-label>
-        <input matInput type="email" formControlName="email" placeholder="cliente@correo.com" />
-        <mat-error *ngIf="reservaForm.get('clienteTitular.email')?.hasError('email')">
-          Formato de correo inválido
-        </mat-error>
-      </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Apellidos</mat-label>
+          <input matInput formControlName="apellidos" />
+          <mat-error *ngIf="h.get('apellidos')?.hasError('required')">
+            Ingresa los apellidos
+          </mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Teléfono (Opcional)</mat-label>
+          <input matInput formControlName="telefono" placeholder="Ej. 987654321" />
+          <mat-error *ngIf="h.get('telefono')?.hasError('pattern')">
+            Teléfono inválido (7 a 15 dígitos)
+          </mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Correo (Opcional)</mat-label>
+          <input matInput type="email" formControlName="email" placeholder="cliente@correo.com" />
+          <mat-error *ngIf="h.get('email')?.hasError('email')">
+            Formato de correo inválido
+          </mat-error>
+        </mat-form-field>
+      </div>
     </div>
 
-    <div class="toggle-acompanante">
-      <mat-checkbox [checked]="incluirAcompanante" (change)="incluirAcompanante = $event.checked">
-        Registrar acompañante en la habitación
-      </mat-checkbox>
-    </div>
-
-    <div *ngIf="incluirAcompanante" formGroupName="acompanante" class="form-grid mt-1">
-      <mat-form-field appearance="outline">
-        <mat-label>Tipo Doc.</mat-label>
-        <mat-select formControlName="tipoDocumento">
-          <mat-option value="DNI">DNI</mat-option>
-          <mat-option value="CE">Carné Extranjería</mat-option>
-          <mat-option value="PASAPORTE">Pasaporte</mat-option>
-        </mat-select>
-      </mat-form-field>
-
-      <mat-form-field appearance="outline">
-        <mat-label>N° Documento</mat-label>
-        <input
-          matInput
-          formControlName="numeroDocumento"
-          (blur)="buscarCliente('acompanante')"
-          maxlength="15"
-        />
-        <button
-          mat-icon-button
-          matSuffix
-          type="button"
-          (click)="buscarCliente('acompanante')"
-        >
-          <mat-icon>search</mat-icon>
-        </button>
-        <mat-error *ngIf="reservaForm.get('acompanante.numeroDocumento')?.hasError('pattern')">
-          Entre 8 y 15 caracteres válidos
-        </mat-error>
-      </mat-form-field>
-
-      <mat-form-field appearance="outline">
-        <mat-label>Nombres</mat-label>
-        <input matInput formControlName="nombres" />
-      </mat-form-field>
-
-      <mat-form-field appearance="outline">
-        <mat-label>Apellidos</mat-label>
-        <input matInput formControlName="apellidos" />
-      </mat-form-field>
-    </div>
+    <button mat-stroked-button type="button" (click)="agregarHuesped()">
+      <mat-icon>person_add</mat-icon>
+      Agregar huésped
+    </button>
   </mat-card>
-
-  <!-- Columna Derecha: Habitación, modalidad y cobro -->
+    <!-- Columna Derecha: Habitación, modalidad y cobro -->
   <mat-card class="card-section summary-card">
     <h3>2. Habitación y Tarifa</h3>
 

@@ -5,7 +5,7 @@ import { provideNativeDateAdapter, MAT_DATE_LOCALE, ErrorStateMatcher } from '@a
 import { MatPaginatorIntl } from '@angular/material/paginator';
 import { getSpanishPaginatorIntl } from './core/utils/spanishPaginatorIntl';
 import { routes } from './app.routes';
-import { roleInterceptor } from './core/interceptors/roleInterceptor';
+import { authInterceptor } from './core/interceptors/authInterceptor';
 import { SubmitErrorStateMatcher } from './core/utils/submit-error-state-matcher';
 
 
@@ -13,7 +13,7 @@ export const appConfig: ApplicationConfig = {
   providers: [
     provideZoneChangeDetection({ eventCoalescing: true }),
     provideRouter(routes),
-    provideHttpClient(withInterceptors([roleInterceptor])),
+    provideHttpClient(withInterceptors([authInterceptor])),
     provideNativeDateAdapter(),
     { provide: MAT_DATE_LOCALE, useValue: 'es-PE' },
     { provide: ErrorStateMatcher, useClass: SubmitErrorStateMatcher },

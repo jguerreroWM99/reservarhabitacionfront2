@@ -12,9 +12,6 @@ export class ClienteService {
   private http = inject(HttpClient);
   private apiUrl = `${environment.apiUrl}/clientes`;
 
-  listarTodos(): Observable<ClienteResponse[]> {
-    return this.http.get<ClienteResponse[]>(this.apiUrl);
-  }
 
   listarPaginado(
     page: number,

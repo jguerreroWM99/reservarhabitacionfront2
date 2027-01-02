@@ -291,3 +291,17 @@
     grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
   }
 }
+.room-card.mantenimiento {
+  border-top-color: #64748b;
+}
+
+.room-card.mantenimiento .room-badge,
+.status-pill.mantenimiento {
+  background-color: #e2e8f0;
+  color: #334155;
+}
+
+.btn-gray {
+  background-color: #64748b !important;
+  margin-top: 0.5rem;
+}

@@ -44,44 +44,57 @@
 
     <!-- 3. Opciones de navegación -->
     <mat-nav-list class="nav-list">
-      <a
-        mat-list-item
-        routerLink="/panel-habitaciones"
-        routerLinkActive="active-link"
-        [title]="colapsado ? 'Panel Habitaciones' : ''"
-      >
-        <mat-icon matListItemIcon>dashboard</mat-icon>
-        <span matListItemTitle *ngIf="!colapsado">Panel Habitaciones</span>
-      </a>
+      <ng-container *ngIf="esRecepcion">
+        <a
+          mat-list-item
+          routerLink="/panel-habitaciones"
+          routerLinkActive="active-link"
+          [title]="colapsado ? 'Panel Habitaciones' : ''"
+        >
+          <mat-icon matListItemIcon>dashboard</mat-icon>
+          <span matListItemTitle *ngIf="!colapsado">Panel Habitaciones</span>
+        </a>
+
+        <a
+          mat-list-item
+          routerLink="/reservas/nueva"
+          routerLinkActive="active-link"
+          [title]="colapsado ? 'Nuevo Ingreso (Check-in)' : ''"
+        >
+          <mat-icon matListItemIcon>person_add</mat-icon>
+          <span matListItemTitle *ngIf="!colapsado">Nuevo Ingreso</span>
+        </a>
+
+        <a
+          mat-list-item
+          routerLink="/reservas/lista"
+          routerLinkActive="active-link"
+          [title]="colapsado ? 'Reservas e Historial' : ''"
+        >
+          <mat-icon matListItemIcon>receipt_long</mat-icon>
+          <span matListItemTitle *ngIf="!colapsado">Reservas</span>
+        </a>
+
+        <a
+          mat-list-item
+          routerLink="/clientes"
+          routerLinkActive="active-link"
+          [title]="colapsado ? 'Huéspedes' : ''"
+        >
+          <mat-icon matListItemIcon>people</mat-icon>
+          <span matListItemTitle *ngIf="!colapsado">Huéspedes</span>
+        </a>
+      </ng-container>
 
       <a
         mat-list-item
-        routerLink="/reservas/nueva"
+        routerLink="/limpieza"
         routerLinkActive="active-link"
-        [title]="colapsado ? 'Nuevo Ingreso (Check-in)' : ''"
+        [routerLinkActiveOptions]="{ exact: true }"
+        [title]="colapsado ? 'Limpieza' : ''"
       >
-        <mat-icon matListItemIcon>person_add</mat-icon>
-        <span matListItemTitle *ngIf="!colapsado">Nuevo Ingreso</span>
-      </a>
-
-      <a
-        mat-list-item
-        routerLink="/reservas/lista"
-        routerLinkActive="active-link"
-        [title]="colapsado ? 'Reservas e Historial' : ''"
-      >
-        <mat-icon matListItemIcon>receipt_long</mat-icon>
-        <span matListItemTitle *ngIf="!colapsado">Reservas</span>
-      </a>
-
-      <a
-        mat-list-item
-        routerLink="/clientes"
-        routerLinkActive="active-link"
-        [title]="colapsado ? 'Huéspedes' : ''"
-      >
-        <mat-icon matListItemIcon>people</mat-icon>
-        <span matListItemTitle *ngIf="!colapsado">Huéspedes</span>
+        <mat-icon matListItemIcon>cleaning_services</mat-icon>
+        <span matListItemTitle *ngIf="!colapsado">Limpieza</span>
       </a>
 
       <!-- Opciones exclusivas para ADMIN -->
@@ -107,6 +120,16 @@
         >
           <mat-icon matListItemIcon>manage_accounts</mat-icon>
           <span matListItemTitle *ngIf="!colapsado">Personal</span>
+        </a>
+
+        <a
+          mat-list-item
+          routerLink="/limpieza/historial"
+          routerLinkActive="active-link"
+          [title]="colapsado ? 'Historial de Limpieza' : ''"
+        >
+          <mat-icon matListItemIcon>history</mat-icon>
+          <span matListItemTitle *ngIf="!colapsado">Historial Limpieza</span>
         </a>
       </ng-container>
     </mat-nav-list>

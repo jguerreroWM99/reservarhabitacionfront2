@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
@@ -34,6 +34,7 @@ export class RestablecerPasswordComponent {
   private fb = inject(FormBuilder);
   private authService = inject(AuthService);
   private router = inject(Router);
+  private cdr = inject(ChangeDetectorRef);
 
   cargando = false;
   ocultarPassword = true;
@@ -91,6 +92,7 @@ export class RestablecerPasswordComponent {
       },
       error: (err) => {
         this.cargando = false;
+        this.cdr.markForCheck();
         Swal.fire({
           icon: 'error',
           title: 'Datos incorrectos',

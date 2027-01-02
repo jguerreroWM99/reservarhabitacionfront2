@@ -1,3 +1,5 @@
+export type Rol = 'ADMIN' | 'RECEPCIONISTA' | 'LIMPIEZA';
+
 export interface LoginRequest {
   username: string;
   password: string;
@@ -8,8 +10,9 @@ export interface LoginResponse {
   nombres: string;
   apellidos: string;
   username: string;
-  rol: string;
+  rol: Rol;
   mensaje: string;
+  token: string;
 }
 
 export interface RestablecerPasswordRequest {

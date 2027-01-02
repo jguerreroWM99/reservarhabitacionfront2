@@ -12,9 +12,7 @@ export class ReservaService {
   private http = inject(HttpClient);
   private apiUrl = `${environment.apiUrl}/reservas`;
 
-  listarTodas(): Observable<ReservaResponse[]> {
-    return this.http.get<ReservaResponse[]>(this.apiUrl);
-  }
+
 
   listarEnCurso(): Observable<ReservaResponse[]> {
     return this.http.get<ReservaResponse[]>(`${this.apiUrl}/en-curso`);

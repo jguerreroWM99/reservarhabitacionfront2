@@ -18,3 +18,11 @@ export interface HabitacionResponse {
   precioNoche: number;
   estado: string; // 'DISPONIBLE' | 'OCUPADA' | 'LIMPIEZA'
 }
+
+export interface ConteoEstados {
+  todas: number;
+  disponibles: number;
+  ocupadas: number;
+  limpieza: number;
+  mantenimiento: number;
+}

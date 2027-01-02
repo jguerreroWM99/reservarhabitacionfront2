@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
@@ -30,6 +30,7 @@ export class LoginComponent {
   private fb = inject(FormBuilder);
   private authService = inject(AuthService);
   private router = inject(Router);
+  private cdr = inject(ChangeDetectorRef);
 
   cargando = false;
   ocultarPassword = true;
@@ -49,19 +50,20 @@ export class LoginComponent {
     this.authService.login(this.loginForm.value).subscribe({
       next: (res) => {
         this.cargando = false;
-Swal.fire({
-  toast: true,
-  position: 'top-end',
-  icon: 'success',
-  title: `¡Bienvenido, ${res.nombres}!`,
-  showConfirmButton: false,
-  timer: 5000,
-  timerProgressBar: true
-});
-
-this.router.navigate(['/panel-habitaciones']); },
+        Swal.fire({
+          toast: true,
+          position: 'top-end',
+          icon: 'success',
+          title: `¡Bienvenido, ${res.nombres}!`,
+          showConfirmButton: false,
+          timer: 5000,
+          timerProgressBar: true
+        });
+        this.router.navigate([this.authService.rutaInicio()]);
+      },
       error: (err) => {
         this.cargando = false;
+        this.cdr.markForCheck();
         Swal.fire({
           icon: 'error',
           title: 'Acceso denegado',
