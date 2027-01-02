@@ -1,4 +1,6 @@
-import { ChangeDetectorRef, Component, inject, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, DestroyRef, inject, OnInit } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { NotificacionService } from '../../../core/services/notificacionService';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { MatCardModule } from '@angular/material/card';
@@ -33,6 +35,8 @@ export class PanelHabitacionesComponent implements OnInit {
   private reservaService = inject(ReservaService);
   private router = inject(Router);
   private cdr = inject(ChangeDetectorRef);
+  private notificacionService = inject(NotificacionService);
+  private destroyRef = inject(DestroyRef);
 
   habitaciones: HabitacionResponse[] = [];
   reservasEnCurso: ReservaResponse[] = [];
@@ -53,8 +57,12 @@ export class PanelHabitacionesComponent implements OnInit {
     mantenimiento: 0
   };
 
-  ngOnInit(): void {
+    ngOnInit(): void {
     this.cargarDatos();
+
+    this.notificacionService.nuevas$
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => this.cargarDatos());
   }
 
   cargarDatos(): void {

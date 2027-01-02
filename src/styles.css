@@ -173,3 +173,7 @@ body.dark-theme .swal2-validation-message {
   background-color: var(--bg-page) !important;
   color: #f87171 !important;
 }
+
+.swal2-title {
+  line-height: 1.35 !important;
+}

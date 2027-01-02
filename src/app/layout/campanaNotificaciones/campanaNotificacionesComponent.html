@@ -1,0 +1,28 @@
+<button
+  mat-icon-button
+  type="button"
+  class="btn-campana"
+  [matMenuTriggerFor]="menu"
+  (menuClosed)="servicio.marcarVistas()"
+  [attr.aria-label]="'Notificaciones, ' + servicio.noLeidas() + ' sin leer'"
+>
+  <mat-icon>notifications</mat-icon>
+  <span *ngIf="servicio.noLeidas() > 0" class="contador">{{ servicio.noLeidas() }}</span>
+</button>
+
+<mat-menu #menu="matMenu" xPosition="before">
+  <div class="lista" (click)="$event.stopPropagation()">
+    <strong class="titulo">Notificaciones</strong>
+
+    <div
+      *ngFor="let n of servicio.notificaciones()"
+      class="item"
+      [class.nueva]="servicio.esNueva(n)"
+    >
+      <p>{{ n.mensaje }}</p>
+      <small>{{ n.fechaCreacion | date:'dd/MM HH:mm' }}</small>
+    </div>
+
+    <p *ngIf="servicio.notificaciones().length === 0" class="item">No hay notificaciones.</p>
+  </div>
+</mat-menu>

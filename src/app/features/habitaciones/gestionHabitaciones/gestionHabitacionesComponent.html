@@ -68,7 +68,7 @@
       <mat-form-field appearance="outline" class="full-width" *ngIf="editandoId">
         <mat-label>Estado</mat-label>
         <mat-select formControlName="estado">
-        <mat-option *ngFor="let e of estadosPermitidos" [value]="e">{{ e }}</mat-option>
+          <mat-option *ngFor="let e of estadosPermitidos" [value]="e">{{ e }}</mat-option>
         </mat-select>
       </mat-form-field>
 
@@ -128,7 +128,13 @@
       <ng-container matColumnDef="acciones">
         <th mat-header-cell *matHeaderCellDef>Acción</th>
         <td mat-cell *matCellDef="let h">
-          <button mat-icon-button color="primary" (click)="editar(h)" title="Editar habitación">
+          <button
+            mat-icon-button
+            color="primary"
+            [disabled]="h.estado === 'OCUPADA'"
+            (click)="editar(h)"
+            title="Editar habitación"
+          >
             <mat-icon>edit</mat-icon>
           </button>
         </td>

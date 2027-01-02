@@ -5,8 +5,8 @@ export interface UsuarioRequest {
   apellidos: string;
   fechaNacimiento: string;
   email: string;
-  username: string;
-  password?: string;
+  username?: string; // Solo al crear
+  password?: string | null;
   rol: string; // 'ADMIN' | 'RECEPCIONISTA'
 }
 

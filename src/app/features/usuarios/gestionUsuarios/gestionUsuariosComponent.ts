@@ -58,7 +58,7 @@ export class GestionUsuariosComponent implements OnInit {
     fechaNacimiento: [null, [Validators.required]],
     email: ['', [Validators.required, Validators.email]],
     username: ['', [Validators.required]],
-    password: [''],
+      password: ['', [Validators.maxLength(50)]],
     rol: ['RECEPCIONISTA', [Validators.required]]
   });
 
@@ -110,7 +110,8 @@ export class GestionUsuariosComponent implements OnInit {
     };
 
     if (this.editandoId) {
-      this.usuarioService.actualizar(this.editandoId, req).subscribe({
+           const { username, ...datos } = req;
+      this.usuarioService.actualizar(this.editandoId, datos).subscribe({
         next: () => {
           Swal.fire('Actualizado', 'Datos del usuario actualizados', 'success');
           this.cancelar();

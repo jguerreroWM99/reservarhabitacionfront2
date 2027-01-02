@@ -9,6 +9,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatDividerModule } from '@angular/material/divider';
 import { AuthService } from '../../core/services/authService';
 import { LoginResponse } from '../../models/authModel';
+import { CampanaNotificacionesComponent } from '../campanaNotificaciones/campanaNotificacionesComponent';
 
 @Component({
   selector: 'app-main-layout',
@@ -23,7 +24,8 @@ import { LoginResponse } from '../../models/authModel';
     MatListModule,
     MatIconModule,
     MatButtonModule,
-    MatDividerModule
+    MatDividerModule,
+    CampanaNotificacionesComponent
   ],
   templateUrl: './mainLayoutComponent.html',
   styleUrl: './mainLayoutComponent.css'

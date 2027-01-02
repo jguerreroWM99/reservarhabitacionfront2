@@ -1,0 +1,46 @@
+.btn-campana {
+  position: relative;
+  overflow: visible;
+}
+
+.contador {
+  position: absolute;
+  top: 4px;
+  right: 2px;
+  min-width: 18px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background-color: #dc2626;
+  color: #ffffff;
+  font-size: 0.7rem;
+  font-weight: 700;
+  line-height: 18px;
+  text-align: center;
+}
+
+.lista {
+  max-height: 60vh;
+  overflow-y: auto;
+}
+
+.titulo {
+  display: block;
+  padding: 0.5rem 1rem;
+}
+
+.item {
+  padding: 0.6rem 1rem;
+  border-top: 1px solid var(--border-color, #e2e8f0);
+  border-left: 4px solid transparent;
+  font-size: 0.9rem;
+}
+
+.item.nueva {
+  border-left-color: #1976d2;
+  font-weight: 600;
+}
+
+.item small {
+  color: var(--text-muted, #64748b);
+  font-weight: 400;
+}

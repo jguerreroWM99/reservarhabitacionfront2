@@ -163,6 +163,9 @@
 
   <!-- Sin barra superior negra -->
   <mat-sidenav-content class="sidenav-content" [class.content-expanded]="colapsado">
+        <header class="top-bar">
+      <app-campana-notificaciones></app-campana-notificaciones>
+    </header>
     <main class="main-content">
       <router-outlet></router-outlet>
     </main>

@@ -1,4 +1,6 @@
-import { ChangeDetectorRef, Component, inject, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, DestroyRef, inject, OnInit } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { NotificacionService } from '../../../core/services/notificacionService';
 import { CommonModule } from '@angular/common';
 import { MatCardModule } from '@angular/material/card';
 import { MatButtonModule } from '@angular/material/button';
@@ -20,6 +22,8 @@ export class PanelLimpiezaComponent implements OnInit {
   private authService = inject(AuthService);
   private limpiezaService = inject(LimpiezaService);
   private cdr = inject(ChangeDetectorRef);
+  private notificacionService = inject(NotificacionService);
+  private destroyRef = inject(DestroyRef);
 
   pendientes: LimpiezaPendiente[] = [];
   cargando = true;
@@ -29,8 +33,12 @@ export class PanelLimpiezaComponent implements OnInit {
   private nombreCompleto = `${this.usuario?.nombres} ${this.usuario?.apellidos}`;
   private esLimpieza = this.authService.tieneRol('LIMPIEZA');
 
-  ngOnInit(): void {
+   ngOnInit(): void {
     this.cargarPendientes();
+
+    this.notificacionService.nuevas$
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => this.cargarPendientes());
   }
 
   cargarPendientes(): void {
@@ -56,7 +64,6 @@ export class PanelLimpiezaComponent implements OnInit {
     return this.esLimpieza && !p.asignadoA;
   }
 
-  // ADMIN y RECEPCIONISTA pueden terminarla si el personal se olvidó
   puedeTerminar(p: LimpiezaPendiente): boolean {
     return !this.esLimpieza || this.esMia(p);
   }
@@ -70,7 +77,7 @@ export class PanelLimpiezaComponent implements OnInit {
 
   terminar(p: LimpiezaPendiente): void {
     Swal.fire({
-      title: `¿Terminar limpieza de la Hab. ${p.numeroHabitacion}?`,
+      title: `¿Terminar limpieza de la Habitacion ${p.numeroHabitacion}?`,
       text: 'La habitación quedará disponible.',
       icon: 'question',
       showCancelButton: true,
